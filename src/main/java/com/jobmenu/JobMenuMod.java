@@ -42,6 +42,11 @@ public class JobMenuMod {
                 return 1;
             }));
         }
+        for (String name : new String[] {"직업정보", "jobinfo"}) {
+            dispatcher.register(Commands.literal(name)
+                .executes(ctx -> JobInfo.showMine(ctx.getSource().getPlayerOrException()))
+                .then(Commands.literal("전체").executes(ctx -> JobInfo.showAll(ctx.getSource().getPlayerOrException()))));
+        }
     }
 
     /** 매 틱 능력을 처리하고, 2틱마다 각 플레이어에게 상태(쿨타임, 게이지, 지속시간)를 보낸다. */
