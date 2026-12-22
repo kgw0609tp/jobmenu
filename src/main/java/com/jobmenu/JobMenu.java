@@ -33,8 +33,8 @@ public final class JobMenu {
     private static final String[] AWAKEN = {"아레스", "아폴론", "아스클레피오스", "아틀라스", "데메테르", "타나토스", "티르", "헤파이스토스"};
     private static final String[] SKILL = Jobs.SKILL;
     private static final String[] ULT = Jobs.ULT;
-    private static final String[] COND = {"처치 2501회", "처치 2501회", "황금사과 제작 64개", "받은 피해 10000", "작물 수확 10000회", "은신 중 처치 300회", "처치 2501회", "곡괭이 사용 20000회"};
-    private static final int[] MAX = {2501, 2501, 64, 10000, 10000, 300, 2501, 20000};
+    private static final String[] COND = {"처치 2000회", "처치 2000회", "황금사과 제작 32개", "받은 피해 5000", "작물 수확 10000회", "은신 기동 사용 중 처치 300회", "처치 2000회", "곡괭이 사용 20000회"};
+    private static final int[] MAX = {2000, 2000, 32, 5000, 10000, 300, 2000, 20000};
     private static final Item[] ICON = {Items.CROSSBOW, Items.SPYGLASS, Items.GOLDEN_APPLE, Items.SHIELD, Items.IRON_HOE, Items.ENDER_PEARL, Items.DIAMOND_SWORD, Items.IRON_PICKAXE};
     private static final ChatFormatting[] COLOR = {ChatFormatting.RED, ChatFormatting.AQUA, ChatFormatting.GREEN, ChatFormatting.BLUE, ChatFormatting.YELLOW, ChatFormatting.DARK_PURPLE, ChatFormatting.LIGHT_PURPLE, ChatFormatting.GOLD};
 

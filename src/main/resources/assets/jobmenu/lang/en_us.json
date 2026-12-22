@@ -1,5 +1,17 @@
 {
   "key.jobmenu.skill": "Job Skill",
   "key.jobmenu.ult": "Job Ultimate",
-  "key.categories.jobmenu": "Job System"
+  "key.categories.jobmenu": "Job System",
+  "jobmenu.subtitle.fire": "Fire cast",
+  "jobmenu.subtitle.arcane": "Arcane cast",
+  "jobmenu.subtitle.holy": "Holy cast",
+  "jobmenu.subtitle.guard": "Guard cast",
+  "jobmenu.subtitle.nature": "Nature cast",
+  "jobmenu.subtitle.dark": "Dark cast",
+  "jobmenu.subtitle.slash": "Slash cast",
+  "jobmenu.subtitle.earth": "Earth cast",
+  "jobmenu.subtitle.ult_cast": "Ultimate charging",
+  "jobmenu.subtitle.ult_impact": "Ultimate impact",
+  "jobmenu.subtitle.ready": "Ultimate ready",
+  "jobmenu.subtitle.awaken": "Awakening"
 }

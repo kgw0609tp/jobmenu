@@ -23,6 +23,8 @@ public class JobMenuMod {
     public JobMenuMod() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         modBus.addListener(this::commonSetup);
+        FxReg.PARTICLES.register(modBus);
+        FxReg.SOUNDS.register(modBus);
         MinecraftForge.EVENT_BUS.register(this);
     }
 

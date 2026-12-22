@@ -73,7 +73,7 @@ public final class Abilities {
             ScoreUtil.set(p, "skill_count", cnt + 1);
             if (cnt + 1 == 20) {
                 p.sendSystemMessage(Component.literal("[궁극기] 에너지가 가득 찼습니다! (X 키로 궁극기 사용 가능)"));
-                U.snd(p.serverLevel(), p.getX(), p.getY(), p.getZ(), SoundEvents.EXPERIENCE_ORB_PICKUP, 0.9f, 1.5f);
+                Fx.ready(p);
             }
         }
         U.bar(p, "◆ " + Jobs.skillName(id) + " 발동!");
@@ -114,16 +114,9 @@ public final class Abilities {
         st.ultTotal = ticks;
     }
 
-    /** 시전 연출: 직업 색 고리와 소리. */
+    /** 시전 연출: 직업별 고유 이펙트와 소리 (Fx). */
     static void castFx(ServerPlayer p, int id, boolean ult) {
-        ServerLevel lv = p.serverLevel();
-        int idx = Jobs.idx(id);
-        int rgb = Jobs.COLOR[idx];
-        Vec3 c = p.position();
-        U.ring(lv, dust(rgb, 1.4f), c, ult ? 3.0 : 1.5, ult ? 48 : 24, c.y + 0.1);
-        U.ring(lv, dust(rgb, 1.2f), c, ult ? 2.0 : 1.0, ult ? 36 : 16, c.y + 1.0);
-        U.part(lv, ult ? ParticleTypes.FIREWORK : ParticleTypes.END_ROD, c.x, c.y + 1, c.z, ult ? 50 : 14, 0.6, 0.8, 0.6, 0.08);
-        U.snd(lv, c.x, c.y, c.z, ult ? SoundEvents.BEACON_ACTIVATE : SoundEvents.AMETHYST_BLOCK_CHIME, ult ? 1f : 0.8f, ult ? 1.2f : 1.4f);
+        Fx.cast(p, id, ult);
     }
 
     static void setKb(ServerPlayer p, boolean on) {
@@ -209,6 +202,7 @@ public final class Abilities {
             case 6: // 암살자 - 은신 기동
                 act(st, 300);
                 U.effQ(p, MobEffects.INVISIBILITY, 300, 0);
+                ScoreUtil.set(p, "stealth_time", 300);
                 break;
             case 16: // 타나토스 - 죽음의 그림자
                 act(st, 400);

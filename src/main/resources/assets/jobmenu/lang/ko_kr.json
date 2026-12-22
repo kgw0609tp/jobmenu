@@ -1,5 +1,17 @@
 {
   "key.jobmenu.skill": "직업 스킬",
   "key.jobmenu.ult": "직업 궁극기",
-  "key.categories.jobmenu": "직업 시스템"
+  "key.categories.jobmenu": "직업 시스템",
+  "jobmenu.subtitle.fire": "화염 시전",
+  "jobmenu.subtitle.arcane": "마법 시전",
+  "jobmenu.subtitle.holy": "신성한 시전",
+  "jobmenu.subtitle.guard": "방어 시전",
+  "jobmenu.subtitle.nature": "자연 시전",
+  "jobmenu.subtitle.dark": "어둠 시전",
+  "jobmenu.subtitle.slash": "검기 시전",
+  "jobmenu.subtitle.earth": "대지 시전",
+  "jobmenu.subtitle.ult_cast": "궁극기 충전",
+  "jobmenu.subtitle.ult_impact": "궁극기 발동",
+  "jobmenu.subtitle.ready": "궁극기 준비 완료",
+  "jobmenu.subtitle.awaken": "각성"
 }

@@ -36,8 +36,10 @@ public final class AbilityTick {
             PState st = PState.of(p.getUUID());
             int id = ScoreUtil.get(p, "job_id");
             if (id != st.jobId) {
+                boolean justAwakened = st.jobId >= 1 && st.jobId <= 8 && id == st.jobId + 10;
                 reset(p, st);
                 st.jobId = id;
+                if (justAwakened) Fx.awaken(p, id);
             }
             if (st.immortal > 0) st.immortal--;
             if (!p.isAlive()) continue;
