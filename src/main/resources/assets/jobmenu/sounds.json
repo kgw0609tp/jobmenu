@@ -1,0 +1,86 @@
+{
+  "fx.fire": {
+    "category": "player",
+    "sounds": [
+      "jobmenu:fx_fire"
+    ],
+    "subtitle": "jobmenu.subtitle.fire"
+  },
+  "fx.arcane": {
+    "category": "player",
+    "sounds": [
+      "jobmenu:fx_arcane"
+    ],
+    "subtitle": "jobmenu.subtitle.arcane"
+  },
+  "fx.holy": {
+    "category": "player",
+    "sounds": [
+      "jobmenu:fx_holy"
+    ],
+    "subtitle": "jobmenu.subtitle.holy"
+  },
+  "fx.guard": {
+    "category": "player",
+    "sounds": [
+      "jobmenu:fx_guard"
+    ],
+    "subtitle": "jobmenu.subtitle.guard"
+  },
+  "fx.nature": {
+    "category": "player",
+    "sounds": [
+      "jobmenu:fx_nature"
+    ],
+    "subtitle": "jobmenu.subtitle.nature"
+  },
+  "fx.dark": {
+    "category": "player",
+    "sounds": [
+      "jobmenu:fx_dark"
+    ],
+    "subtitle": "jobmenu.subtitle.dark"
+  },
+  "fx.slash": {
+    "category": "player",
+    "sounds": [
+      "jobmenu:fx_slash"
+    ],
+    "subtitle": "jobmenu.subtitle.slash"
+  },
+  "fx.earth": {
+    "category": "player",
+    "sounds": [
+      "jobmenu:fx_earth"
+    ],
+    "subtitle": "jobmenu.subtitle.earth"
+  },
+  "fx.ult_cast": {
+    "category": "player",
+    "sounds": [
+      "jobmenu:fx_ult_cast"
+    ],
+    "subtitle": "jobmenu.subtitle.ult_cast"
+  },
+  "fx.ult_impact": {
+    "category": "player",
+    "sounds": [
+      "jobmenu:fx_ult_impact"
+    ],
+    "subtitle": "jobmenu.subtitle.ult_impact"
+  },
+  "fx.ready": {
+    "category": "player",
+    "sounds": [
+      "jobmenu:fx_ready"
+    ],
+    "subtitle": "jobmenu.subtitle.ready"
+  },
+  "fx.awaken": {
+    "category": "player",
+    "sounds": [
+      "jobmenu:fx_awaken"
+    ],
+    "subtitle": "jobmenu.subtitle.awaken"
+  }
+}
