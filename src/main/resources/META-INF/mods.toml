@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="jobmenu"
+version="2.0.0"
+displayName="Job Menu"
+description='''직업 선택창, 16개 직업 능력, 게이지 바와 연출 (job_system 데이터팩 필요)'''
+displayTest="IGNORE_ALL_VERSION"
+
+[[dependencies.jobmenu]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.jobmenu]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"
