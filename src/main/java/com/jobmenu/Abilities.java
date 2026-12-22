@@ -480,10 +480,10 @@ public final class Abilities {
                 flat = flat.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : flat.normalize();
                 Vec3 dest = t.position().subtract(flat.scale(1.6));
                 AABB moved = p.getBoundingBox().move(dest.subtract(p.position()));
-                if (!lv.noBlockCollision(p, moved)) {
+                if (!lv.noCollision(p, moved)) {
                     dest = t.position();
                     moved = p.getBoundingBox().move(dest.subtract(p.position()));
-                    if (!lv.noBlockCollision(p, moved)) {
+                    if (!lv.noCollision(p, moved)) {
                         U.bar(p, "대상 뒤에 설 공간이 없습니다.");
                         return false;
                     }

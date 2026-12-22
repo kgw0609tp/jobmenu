@@ -234,7 +234,7 @@ public final class AbilityTick {
         ServerLevel lv = p.serverLevel();
         Vec3 step = st.dashDir.scale(2.0);
         AABB moved = p.getBoundingBox().move(step);
-        if (!lv.noBlockCollision(p, moved)) {
+        if (!lv.noCollision(p, moved)) {
             st.dashLeft = 0;
             return;
         }
