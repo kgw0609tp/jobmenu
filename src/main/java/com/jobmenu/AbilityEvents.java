@@ -17,11 +17,18 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.ItemAttributeModifierEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
@@ -44,6 +51,31 @@ public final class AbilityEvents {
     }
 
     // ---------- 피해를 받기 직전: 무적, 패링 ----------
+    /** 대장간 강화(jm_up)를 장비의 능력치로 바꿔 준다. 아이템의 기본 능력치(공격속도 등)는 그대로 둔다. */
+    @SubscribeEvent
+    public static void onItemAttributes(ItemAttributeModifierEvent e) {
+        ItemStack s = e.getItemStack();
+        CompoundTag t = s.getTag();
+        if (t == null) return;
+        int lv = t.getInt("jm_up");
+        if (lv <= 0) return;
+        // 예전 방식으로 강화한 장비는 이미 아이템 안에 능력치가 적혀 있으므로 건너뛴다.
+        if (t.contains("AttributeModifiers", 9)) {
+            ListTag list = t.getList("AttributeModifiers", 10);
+            for (int i = 0; i < list.size(); i++) {
+                if ("jm_up".equals(list.getCompound(i).getString("Name"))) return;
+            }
+        }
+        EquipmentSlot slot = e.getSlotType();
+        if (s.getItem() instanceof ArmorItem ai) {
+            if (slot != ai.getEquipmentSlot()) return;
+            e.addModifier(Attributes.ARMOR, new AttributeModifier(ForgeMenu.uuid(slot, "armor"), "jm_up", 0.75 * lv, AttributeModifier.Operation.ADDITION));
+            e.addModifier(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(ForgeMenu.uuid(slot, "tough"), "jm_up", 0.25 * lv, AttributeModifier.Operation.ADDITION));
+        } else if (slot == EquipmentSlot.MAINHAND) {
+            e.addModifier(Attributes.ATTACK_DAMAGE, new AttributeModifier(ForgeMenu.uuid(slot, "dmg"), "jm_up", 1.0 * lv, AttributeModifier.Operation.ADDITION));
+        }
+    }
+
     @SubscribeEvent
     public static void onAttack(LivingAttackEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;

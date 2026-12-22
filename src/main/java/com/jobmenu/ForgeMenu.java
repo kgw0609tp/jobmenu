@@ -164,24 +164,12 @@ public final class ForgeMenu {
         }
         take(p, ci, cc);
 
-        // 기본 능력치가 사라지지 않도록, 처음 한 번 현재 능력치를 아이템에 옮겨 적는다.
-        if (!tag.contains("AttributeModifiers", 9)) {
-            Multimap<Attribute, AttributeModifier> base = s.getAttributeModifiers(es);
-            for (Map.Entry<Attribute, AttributeModifier> en : base.entries()) {
-                s.addAttributeModifier(en.getKey(), en.getValue(), es);
-            }
-        }
-        ListTag list = tag.getList("AttributeModifiers", 10);
-        list.removeIf(x -> x instanceof CompoundTag ct && "jm_up".equals(ct.getString("Name")));
-
-        if (es == EquipmentSlot.MAINHAND) {
-            s.addAttributeModifier(Attributes.ATTACK_DAMAGE,
-                    new AttributeModifier(uuid(es, "dmg"), "jm_up", 1.0 * next, AttributeModifier.Operation.ADDITION), es);
-        } else {
-            s.addAttributeModifier(Attributes.ARMOR,
-                    new AttributeModifier(uuid(es, "armor"), "jm_up", 0.75 * next, AttributeModifier.Operation.ADDITION), es);
-            s.addAttributeModifier(Attributes.ARMOR_TOUGHNESS,
-                    new AttributeModifier(uuid(es, "tough"), "jm_up", 0.25 * next, AttributeModifier.Operation.ADDITION), es);
+        // 강화 수치는 아이템에 숫자(jm_up)만 기록한다. 실제 능력치는 AbilityEvents 가 장비를 낄 때 더해 준다.
+        // (아이템의 기본 능력치를 건드리지 않으므로 공격속도 등이 변하지 않는다.)
+        // 예전 방식(아이템에 능력치를 직접 적던 방식)의 흔적이 있으면 지운다.
+        if (tag.contains("AttributeModifiers", 9)) {
+            ListTag list = tag.getList("AttributeModifiers", 10);
+            list.removeIf(x -> x instanceof CompoundTag ct && "jm_up".equals(ct.getString("Name")));
         }
         tag.putInt(TAG, next);
 
@@ -198,7 +186,7 @@ public final class ForgeMenu {
         U.bar(p, "강화 성공! +" + next);
     }
 
-    private static UUID uuid(EquipmentSlot es, String kind) {
+    static UUID uuid(EquipmentSlot es, String kind) {
         return UUID.nameUUIDFromBytes(("jobmenu_up_" + es.getName() + "_" + kind).getBytes());
     }
 
