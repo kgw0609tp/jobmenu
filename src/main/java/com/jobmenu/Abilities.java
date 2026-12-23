@@ -285,7 +285,7 @@ public final class Abilities {
                 best = a;
             }
         }
-        best.heal(14f);
+        best.heal(20f);
         cleanse(best);
         U.part(lv, ParticleTypes.HEART, best.getX(), best.getY() + 1.2, best.getZ(), 10, 0.5, 0.5, 0.5, 0.05);
         U.part(lv, ParticleTypes.HAPPY_VILLAGER, best.getX(), best.getY() + 1.0, best.getZ(), 16, 0.5, 0.6, 0.5, 0.05);
@@ -312,7 +312,7 @@ public final class Abilities {
             case 1: { // 지원 폭격
                 final Vec3 target = U.aimPoint(p, 40);
                 ultAct(st, 100);
-                final float dmg = 22f * mult;
+                final float dmg = 30f * mult;
                 U.snd(lv, c.x, c.y, c.z, SoundEvents.FIREWORK_ROCKET_LAUNCH, 2f, 0.6f);
                 Anim.jetPass(p, target, 100);
                 Zone.add(p, target, 7, 100, z -> {
@@ -355,7 +355,7 @@ public final class Abilities {
                     U.bar(p, "조준선 위에 대상이 없습니다.");
                     return false;
                 }
-                U.trueDmg(p, t, 100f * mult);
+                U.trueDmg(p, t, 150f * mult);
                 Vec3 a = p.getEyePosition().add(0, -0.2, 0);
                 Vec3 b = t.position().add(0, t.getBbHeight() * 0.9, 0);
                 U.line(lv, ParticleTypes.CRIT, a, b, 0.4);
@@ -412,7 +412,7 @@ public final class Abilities {
                     if (o == null) return;
                     if (z.age % 20 == 0) {
                         for (ServerPlayer a : U.alliesAt(z.server, o.serverLevel(), o.position(), 32)) {
-                            U.eff(a, MobEffects.REGENERATION, 60, 0);
+                            U.eff(a, MobEffects.REGENERATION, 60, 1);
                             U.eff(a, MobEffects.MOVEMENT_SPEED, 60, 1);
                             a.heal(2f);
                             U.part(o.serverLevel(), ParticleTypes.HEART, a.getX(), a.getY() + 1.4, a.getZ(), 3, 0.4, 0.3, 0.4, 0.02);
@@ -438,8 +438,8 @@ public final class Abilities {
             }
             case 4: { // 도발의 함성
                 ultAct(st, 200);
-                U.eff(p, MobEffects.DAMAGE_RESISTANCE, 200, 0);
-                p.setAbsorptionAmount(Math.max(p.getAbsorptionAmount(), 8f));
+                U.eff(p, MobEffects.DAMAGE_RESISTANCE, 200, 1);
+                p.setAbsorptionAmount(Math.max(p.getAbsorptionAmount(), 12f));
                 U.snd(lv, c.x, c.y, c.z, SoundEvents.RAVAGER_ROAR, 1.5f, 0.7f);
                 Anim.banner(p, 200);
                 Zone.add(p, c, 12, 200, z -> {
@@ -484,7 +484,7 @@ public final class Abilities {
             case 5: { // 가시덤불 덫
                 ultAct(st, 400);
                 final Vec3 target = U.aimPoint(p, 8);
-                final float dmg = 6f * mult;
+                final float dmg = 8f * mult;
                 U.snd(lv, target.x, target.y, target.z, SoundEvents.BONE_MEAL_USE, 1.5f, 0.8f);
                 Anim.thorns(p, target, 5, 400);
                 Zone.add(p, target, 5, 400, z -> {
@@ -561,7 +561,7 @@ public final class Abilities {
                 U.part(lv, ParticleTypes.PORTAL, dest.x, dest.y + 1, dest.z, 40, 0.4, 0.8, 0.4, 0.6);
                 U.snd(lv, dest.x, dest.y, dest.z, SoundEvents.ENDERMAN_TELEPORT, 1.2f, 1.2f);
                 ultAct(st, 16);
-                final float dmg = 18f * mult;
+                final float dmg = 22f * mult;
                 Zone.add(p, dest, 3, 16, z -> {
                     ServerPlayer o = z.owner();
                     if (o == null) return;
@@ -653,7 +653,7 @@ public final class Abilities {
             }
             case 8: { // 다이너마이트
                 ultAct(st, 60);
-                final float dmg = 45f * mult;
+                final float dmg = 60f * mult;
                 Vec3 look = p.getLookAngle();
                 final Models.M dm = Anim.dynamite(p, p.getEyePosition().add(look.scale(0.5)));
                 Zone bomb = Zone.add(p, p.getEyePosition().add(look.scale(0.5)), 3, 60, z -> {

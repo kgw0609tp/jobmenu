@@ -36,7 +36,7 @@ public final class U {
         long day = p.serverLevel().getDayTime() / 24000L;
         long cyc = day % 100L;
         if (cyc == 0 && day >= 1) cyc = 100;
-        float f = Math.min(100L, cyc) / (ScoreUtil.get(p, "job_id") >= 11 ? 50f : 100f);
+        float f = Math.min(100L, cyc) / 50f;
         return 1f + f;
     }
 

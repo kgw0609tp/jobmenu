@@ -248,7 +248,7 @@ public final class AbilityTick {
         }
         Vec3 np = p.position().add(step);
         p.connection.teleport(np.x, np.y, np.z, p.getYRot(), p.getXRot());
-        final float dmg = 50f * U.mult(p);
+        final float dmg = 70f * U.mult(p);
         AABB hit = p.getBoundingBox().inflate(1.4);
         for (LivingEntity e : lv.getEntitiesOfClass(LivingEntity.class, hit, U::isEnemy)) {
             if (st.dashHit.add(e.getId())) {
