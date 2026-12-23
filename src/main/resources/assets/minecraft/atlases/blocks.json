@@ -1,0 +1,5 @@
+{
+  "sources": [
+    { "type": "single", "resource": "jobmenu:models/fx" }
+  ]
+}
