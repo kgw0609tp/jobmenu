@@ -31,5 +31,8 @@ public final class Net {
         CHANNEL.messageBuilder(OrePacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(OrePacket::encode).decoder(OrePacket::decode)
                 .consumerMainThread(OrePacket::handle).add();
+        CHANNEL.messageBuilder(FxPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(FxPacket::encode).decoder(FxPacket::decode)
+                .consumerMainThread(FxPacket::handle).add();
     }
 }

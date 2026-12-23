@@ -5,6 +5,7 @@ import java.util.Random;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /** 직업별 고유 시전 연출. 스킬은 가볍게, 궁극기는 크게, 각성 직업은 금빛 기둥을 더한다. */
@@ -45,6 +46,12 @@ public final class Fx {
 
     // ------------------------------------------------------------ 입구
     public static void cast(ServerPlayer p, int jobId, boolean ult) {
+        cast(p, jobId, ult ? 2 : 0);
+    }
+
+    /** slot: 0 = C 스킬, 1 = V 스킬, 2 = X 궁극기. */
+    public static void cast(ServerPlayer p, int jobId, int slot) {
+        final boolean ult = slot == 2;
         int idx = Jobs.idx(jobId);
         if (idx < 0) return;
         final boolean awk = Jobs.awakened(jobId);
@@ -58,7 +65,28 @@ public final class Fx {
         if (awk && !ult) U.snd(lv, c.x, c.y, c.z, FxReg.sound("holy"), 0.45f, 1.5f);
 
         final int fi = idx;
-        Zone.add(p, c, 0, life, z -> frame(z, fi, awk, ult, scale, life));
+        final int fslot = slot;
+        Zone.add(p, c, 0, life, z -> frame(z, fi, awk, ult, scale, life, fslot));
+        AbilityFx.play(p, jobId, slot);
+    }
+
+    private static int hitBudget = 24;
+
+    /** 틱마다 호출해서 피격 연출 상한을 되돌린다. */
+    static void resetHitBudget() {
+        hitBudget = 24;
+    }
+
+    /** 능력으로 맞은 대상에 튀는 불꽃. 틱당 상한이 있어 여러 번 맞아도 렉이 걸리지 않는다. */
+    static void hit(ServerPlayer p, LivingEntity t) {
+        if (hitBudget <= 0 || !(t.level() instanceof ServerLevel)) return;
+        int idx = Jobs.idx(ScoreUtil.get(p, "job_id"));
+        if (idx < 0) return;
+        hitBudget -= 3;
+        ServerLevel lv = (ServerLevel) t.level();
+        double y = t.getY() + t.getBbHeight() * 0.6;
+        p(lv, "spark", PRIMARY[idx], t.getX(), y, t.getZ(), 3, 0.25, 0.25, 0.25, 0.18);
+        p(lv, "spark", SECOND[idx], t.getX(), y, t.getZ(), 1, 0.2, 0.2, 0.2, 0.12);
     }
 
     /** 게이지가 가득 찼을 때. */
@@ -108,7 +136,7 @@ public final class Fx {
     }
 
     // ------------------------------------------------------------ 한 틱 연출
-    private static void frame(Zone z, int idx, boolean awk, boolean ult, double scale, int life) {
+    private static void frame(Zone z, int idx, boolean awk, boolean ult, double scale, int life, int slot) {
         ServerPlayer o = z.owner();
         if (o == null) return;
         ServerLevel lv = z.level;
@@ -165,7 +193,7 @@ public final class Fx {
         }
 
         // ---- 직업별 고유 연출 ----
-        switch (idx) {
+        switch (slot == 0 && !awk ? idx : -1) {
             case 0: { // 군인: 사방으로 뻗는 탄도
                 if (t == 0 || t == 3 || (ult && t % 4 == 0 && t < 24)) {
                     int dirs = ult ? 16 : 8;

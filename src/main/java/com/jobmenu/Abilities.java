@@ -97,7 +97,7 @@ public final class Abilities {
             st.jobId = id;
         }
         if (!SubSkills.cast(p, st, id)) return;
-        castFx(p, id, false);
+        castFx(p, id, 1);
         ScoreUtil.set(p, "job_cdv", V_COOLDOWN);
         int cnt = ScoreUtil.get(p, "skill_count");
         if (cnt < ULT_NEED) {
@@ -148,6 +148,11 @@ public final class Abilities {
     /** 시전 연출: 직업별 고유 이펙트와 소리 (Fx). */
     static void castFx(ServerPlayer p, int id, boolean ult) {
         Fx.cast(p, id, ult);
+    }
+
+    /** slot: 0 = C, 1 = V, 2 = X. */
+    static void castFx(ServerPlayer p, int id, int slot) {
+        Fx.cast(p, id, slot);
     }
 
     static void setKb(ServerPlayer p, boolean on) {

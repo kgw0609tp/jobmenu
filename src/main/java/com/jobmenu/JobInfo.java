@@ -113,12 +113,14 @@ public final class JobInfo {
         }
         show(p, idx);
         p.sendSystemMessage(t("※ '피해'는 게임 날짜에 따라 커집니다 (일반 1~2배, 각성 1~3배). C 스킬 쿨타임 5분(검사 패링은 30초), V 스킬 10분. 궁극기는 V 스킬을 20번 쓰면 채워집니다.", ChatFormatting.DARK_GRAY, false));
+        p.sendSystemMessage(t("※ 화면 흔들림이 어지러우면 /직업연출 약하게 또는 /직업연출 끄기 (켜기로 되돌림). 파티클은 그대로입니다.", ChatFormatting.DARK_GRAY, false));
         return 1;
     }
 
     public static int showAll(ServerPlayer p) {
         for (int i = 0; i < 8; i++) show(p, i);
         p.sendSystemMessage(t("※ '피해'는 게임 날짜에 따라 커집니다 (일반 1~2배, 각성 1~3배). C 스킬 쿨타임 5분(검사 패링은 30초), V 스킬 10분. 궁극기는 V 스킬을 20번 쓰면 채워집니다.", ChatFormatting.DARK_GRAY, false));
+        p.sendSystemMessage(t("※ 화면 흔들림이 어지러우면 /직업연출 약하게 또는 /직업연출 끄기 (켜기로 되돌림). 파티클은 그대로입니다.", ChatFormatting.DARK_GRAY, false));
         return 8;
     }
 }

@@ -14,5 +14,9 @@
   "jobmenu.subtitle.ult_cast": "궁극기 충전",
   "jobmenu.subtitle.ult_impact": "궁극기 발동",
   "jobmenu.subtitle.ready": "궁극기 준비 완료",
-  "jobmenu.subtitle.awaken": "각성"
+  "jobmenu.subtitle.awaken": "각성",
+  "jobmenu.subtitle.boom": "폭발",
+  "jobmenu.subtitle.zap": "번개",
+  "jobmenu.subtitle.whoosh": "바람 가르기",
+  "jobmenu.subtitle.crystal": "수정 울림"
 }

@@ -33,6 +33,7 @@ public final class AbilityTick {
 
     public static void tick(MinecraftServer sv) {
         ScoreUtil.ensure(sv);
+        Fx.resetHitBudget();
         if (sv.getTickCount() % 100 == 0) Marks.prune(sv.getTickCount());
         for (ServerPlayer p : sv.getPlayerList().getPlayers()) {
             PState st = PState.of(p.getUUID());

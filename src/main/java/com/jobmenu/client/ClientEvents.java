@@ -6,6 +6,7 @@ import com.jobmenu.ClientState;
 import com.jobmenu.JobMenuMod;
 import com.jobmenu.KeyPacket;
 import com.jobmenu.Net;
+import com.jobmenu.ScreenFxState;
 
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
@@ -34,6 +35,7 @@ public final class ClientEvents {
         while (ClientSetup.ULT_KEY.consumeClick()) {
             if (remote && mc.screen == null) Net.CHANNEL.sendToServer(new KeyPacket(1));
         }
+        ScreenFxState.tick();
         if (ClientState.flashSkill > 0) ClientState.flashSkill--;
         if (ClientState.flashUlt > 0) ClientState.flashUlt--;
         if (ClientState.oreTime > 0) ClientState.oreTime--;
@@ -46,5 +48,6 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientState.reset();
+        ScreenFxState.reset();
     }
 }

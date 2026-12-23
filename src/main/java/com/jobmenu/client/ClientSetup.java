@@ -9,6 +9,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = JobMenuMod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
@@ -18,6 +19,11 @@ public final class ClientSetup {
     public static final KeyMapping SKILL_KEY = new KeyMapping("key.jobmenu.skill", GLFW.GLFW_KEY_C, "key.categories.jobmenu");
     public static final KeyMapping SUB_KEY = new KeyMapping("key.jobmenu.sub", GLFW.GLFW_KEY_V, "key.categories.jobmenu");
     public static final KeyMapping ULT_KEY = new KeyMapping("key.jobmenu.ult", GLFW.GLFW_KEY_X, "key.categories.jobmenu");
+
+    @SubscribeEvent
+    public static void clientSetup(FMLClientSetupEvent event) {
+        ClientFxConfig.load();
+    }
 
     @SubscribeEvent
     public static void registerKeys(RegisterKeyMappingsEvent event) {

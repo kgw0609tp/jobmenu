@@ -82,5 +82,33 @@
       "jobmenu:fx_awaken"
     ],
     "subtitle": "jobmenu.subtitle.awaken"
+  },
+  "fx.boom": {
+    "category": "player",
+    "sounds": [
+      "jobmenu:fx_boom"
+    ],
+    "subtitle": "jobmenu.subtitle.boom"
+  },
+  "fx.zap": {
+    "category": "player",
+    "sounds": [
+      "jobmenu:fx_zap"
+    ],
+    "subtitle": "jobmenu.subtitle.zap"
+  },
+  "fx.whoosh": {
+    "category": "player",
+    "sounds": [
+      "jobmenu:fx_whoosh"
+    ],
+    "subtitle": "jobmenu.subtitle.whoosh"
+  },
+  "fx.crystal": {
+    "category": "player",
+    "sounds": [
+      "jobmenu:fx_crystal"
+    ],
+    "subtitle": "jobmenu.subtitle.crystal"
   }
 }

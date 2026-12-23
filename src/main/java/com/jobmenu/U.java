@@ -74,6 +74,7 @@ public final class U {
         try {
             t.hurt(p.level().damageSources().indirectMagic(p, p), amt);
             t.invulnerableTime = 0;
+            Fx.hit(p, t);
         } finally {
             internal = old;
         }

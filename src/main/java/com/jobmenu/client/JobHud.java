@@ -6,6 +6,7 @@ import com.jobmenu.ClientState;
 import com.jobmenu.JobMenuMod;
 import com.jobmenu.Jobs;
 import com.jobmenu.MarkersPacket;
+import com.jobmenu.ScreenFxState;
 import com.mojang.blaze3d.systems.RenderSystem;
 
 import net.minecraft.client.Minecraft;
@@ -63,6 +64,11 @@ public final class JobHud {
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui || mc.player == null) return;
         Font font = mc.font;
+
+        float flashA = ScreenFxState.flashAlphaNow();
+        if (flashA > 0.01f) {
+            g.fill(0, 0, w, h, (Math.min(255, (int) (flashA * 255f)) << 24) | (ScreenFxState.flashRgb() & 0xFFFFFF));
+        }
 
         drawMarks(g, font, mc, w);
 
