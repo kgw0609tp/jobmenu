@@ -77,4 +77,261 @@ final class Anim {
         });
         z.end = m::remove;
     }
+
+    // =====================================================================
+    //  의사 / 탱커 / 농부용 연출
+    // =====================================================================
+
+    /** 커지며 나타나고 끝에서 줄어드는 비율 (0~1). */
+    private static float grow(int age, int life, int edge) {
+        return Math.max(0.05f, (float) Math.min(1.0, Math.min((age + 1.0) / edge, (life - age) / (double) edge)));
+    }
+
+    private static Vec3 flat(ServerPlayer p) {
+        Vec3 l = p.getLookAngle();
+        Vec3 f = new Vec3(l.x, 0, l.z);
+        return f.lengthSqr() < 1.0e-4 ? new Vec3(0, 0, 1) : f.normalize();
+    }
+
+    /** 모델이 천천히 돌며 떠오른다 (치유 십자가 등). */
+    static void rise(ServerPlayer o, ServerLevel lv, Vec3 from, int cmd, float scale, double dy, int life, boolean glow) {
+        final Models.M m = Models.spawn(lv, cmd, from, 0.05f, glow);
+        Zone z = Zone.add(o, from, 0, life, zn -> {
+            double t = (zn.age + 1.0) / life;
+            m.at(from.add(0, dy * t, 0));
+            m.scale(scale * grow(zn.age, life, 4));
+            m.yaw = zn.age * 0.35f;
+            m.push();
+        });
+        z.end = m::remove;
+    }
+
+    /** 보호막을 받은 사람 앞에 방패가 잠깐 떠 있다. */
+    static void shieldBubble(ServerPlayer a) {
+        final Models.M m = Models.spawn(a.serverLevel(), Models.SHIELD_MED, a.position().add(0, 1.2, 0), 0.05f, true);
+        Zone z = Zone.add(a, a.position(), 0, 40, zn -> {
+            ServerPlayer o = zn.owner();
+            if (o == null) {
+                zn.age = zn.life;
+                return;
+            }
+            Vec3 f = flat(o);
+            m.at(o.position().add(f.scale(0.9)).add(0, 1.15 + Math.sin(zn.age * 0.25) * 0.06, 0)).faceFlat(f);
+            m.scale(1.3f * grow(zn.age, 40, 5));
+            m.push();
+        });
+        z.end = m::remove;
+    }
+
+    /** 위에서 커다란 주사기가 내리꽂힌다. */
+    static void syringe(ServerPlayer p, Vec3 c) {
+        final float s = 2.4f;
+        final Vec3 top = c.add(0, 14, 0);
+        final Vec3 land = c.add(0, 13.0 / 16.0 * s, 0);
+        final Models.M m = Models.spawn(p.serverLevel(), Models.SYRINGE, top, s, false);
+        m.interp = 1;
+        m.push();
+        Zone z = Zone.add(p, c, 0, 28, zn -> {
+            double t = Math.min(1.0, (zn.age + 1) / 7.0);
+            m.at(top.lerp(land, t * t));
+            if (zn.age == 7) {
+                U.snd(zn.level, c.x, c.y, c.z, SoundEvents.ANVIL_LAND, 1.0f, 1.4f);
+                U.part(zn.level, ParticleTypes.HAPPY_VILLAGER, c.x, c.y + 0.5, c.z, 24, 1.2, 0.3, 1.2, 0.05);
+                ringBurst(p, zn.level, c, 12, Models.RING_C, 14);
+            }
+            if (zn.age >= 20) m.scale(s * grow(zn.age - 20, 8, 6));
+            m.push();
+        });
+        z.end = m::remove;
+    }
+
+    /** 아스클레피오스의 지팡이가 머리 위로 내려와 떠 있다. */
+    static void staff(ServerPlayer p) {
+        final int life = 50;
+        final Models.M m = Models.spawn(p.serverLevel(), Models.STAFF, p.position().add(0, 14, 0), 0.05f, true);
+        Zone z = Zone.add(p, p.position(), 0, life, zn -> {
+            ServerPlayer o = zn.owner();
+            if (o == null) {
+                zn.age = zn.life;
+                return;
+            }
+            double h = zn.age < 8 ? 14 - (14 - 3.6) * (zn.age + 1) / 8.0 : 3.6 + Math.sin(zn.age * 0.2) * 0.15;
+            m.at(o.position().add(0, h, 0));
+            m.scale(1.9f * grow(zn.age, life, 6));
+            m.yaw = zn.age * 0.12f;
+            m.push();
+        });
+        z.end = m::remove;
+    }
+
+    /** 바닥에서 퍼져 나가는 고리. */
+    static void ringBurst(ServerPlayer o, ServerLevel lv, Vec3 c, double radius, int cmd, int life) {
+        final Models.M m = Models.spawn(lv, cmd, c.add(0, 0.25, 0), 0.05f, true);
+        Zone z = Zone.add(o, c, 0, life, zn -> {
+            double t = (zn.age + 1.0) / life;
+            float sc = (float) (radius * (0.15 + 0.85 * t) / 0.469);
+            m.scale(sc, 1f, sc);
+            m.yaw = zn.age * 0.1f;
+            m.push();
+        });
+        z.end = m::remove;
+    }
+
+    /** 방패 돌진: 큰 방패가 플레이어 앞을 이끈다. */
+    static Models.M tower(ServerPlayer p) {
+        return Models.spawn(p.serverLevel(), Models.TOWER_SHIELD, p.position().add(0, 1.0, 0), 1.7f, false);
+    }
+
+    /** 거대한 망치가 내려찍는다. 내려찍는 순간 impact 가 실행된다. */
+    static void hammerSlam(ServerPlayer p, Vec3 c, Runnable impact) {
+        final float s = 2.6f;
+        final double footOff = 9.0 / 16.0 * s;
+        final Vec3 up = c.add(0, 12, 0);
+        final Vec3 land = c.add(0, footOff, 0);
+        final Models.M m = Models.spawn(p.serverLevel(), Models.HAMMER, up, s, false);
+        m.interp = 1;
+        m.push();
+        Zone z = Zone.add(p, c, 0, 15, zn -> {
+            if (zn.age < 4) {
+                m.at(up.add(0, zn.age * 0.6, 0));
+            } else if (zn.age < 7) {
+                m.at(up.add(0, 2.4, 0).lerp(land, (zn.age - 3) / 3.0));
+            } else if (zn.age == 7) {
+                m.at(land);
+                impact.run();
+            }
+            if (zn.age >= 12) m.scale(s * grow(zn.age - 12, 3, 3));
+            m.push();
+        });
+        z.end = m::remove;
+    }
+
+    /** 전투 깃발이 땅에 꽂혀 펄럭인다. */
+    static void banner(ServerPlayer p, int life) {
+        final float s = 1.8f;
+        final Vec3 f = flat(p);
+        final Vec3 base = p.position().add(f.scale(2.2));
+        final Models.M m = Models.spawn(p.serverLevel(), Models.BANNER, base, 0.05f, false);
+        Zone z = Zone.add(p, base, 0, life, zn -> {
+            float k = grow(zn.age, life, 8);
+            m.scale(s, s * k, s);
+            m.at(base.add(0, 12.0 / 16.0 * s * k, 0));
+            m.yaw = (float) (Math.sin(zn.age * 0.15) * 0.3);
+            m.interp = 3;
+            if (zn.age < 8 || zn.age >= life - 8 || zn.age % 3 == 0) m.push();
+        });
+        z.end = m::remove;
+    }
+
+    /** 천공의 결계: 기둥 8개가 솟아오르고 위아래로 고리가 돈다. */
+    static void pillars(ServerPlayer p, Vec3 c, double radius, int life) {
+        final int n = 8;
+        final float s = 1.6f;
+        final ServerLevel lv = p.serverLevel();
+        final Models.M[] ps = new Models.M[n];
+        final Vec3[] at = new Vec3[n];
+        for (int i = 0; i < n; i++) {
+            double a = i * Math.PI * 2 / n;
+            at[i] = c.add(Math.cos(a) * radius, 0, Math.sin(a) * radius);
+            ps[i] = Models.spawn(lv, Models.PILLAR, at[i], 0.05f, false);
+        }
+        final Models.M lo = Models.spawn(lv, Models.RING_C, c.add(0, 0.3, 0), 0.05f, true);
+        final Models.M hi = Models.spawn(lv, Models.RING_C, c.add(0, 3.8, 0), 0.05f, true);
+        final float rs = (float) (radius / 0.469);
+        Zone z = Zone.add(p, c, 0, life, zn -> {
+            float k = grow(zn.age, life, 12);
+            boolean edge = zn.age < 12 || zn.age >= life - 12;
+            if (edge) {
+                for (int i = 0; i < n; i++) {
+                    ps[i].scale(s, s * k, s);
+                    ps[i].at(at[i].add(0, 12.0 / 16.0 * s * k, 0));
+                    ps[i].push();
+                }
+            }
+            if (edge || zn.age % 4 == 0) {
+                lo.scale(rs * k, 1f, rs * k);
+                lo.yaw = zn.age * 0.03f;
+                lo.interp = 4;
+                lo.push();
+                hi.scale(rs * k, 1f, rs * k);
+                hi.yaw = -zn.age * 0.03f;
+                hi.interp = 4;
+                hi.push();
+            }
+        });
+        z.end = () -> {
+            Models.removeAll(ps);
+            Models.removeAll(lo, hi);
+        };
+    }
+
+    /** 땅에서 솟아오르는 흙 가시 (대지의 분노). */
+    static void spike(ServerPlayer o, Vec3 pos) {
+        final float s = 1.7f;
+        final Models.M m = Models.spawn(o.serverLevel(), Models.SPIKE, pos, 0.05f, false);
+        m.yaw = (float) (Math.random() * 3.0);
+        Zone z = Zone.add(o, pos, 0, 26, zn -> {
+            float k = grow(zn.age, 26, 5);
+            float sy = s * 1.5f * k;
+            m.scale(s, sy, s);
+            m.at(pos.add(0, 8.0 / 16.0 * sy, 0));
+            m.push();
+        });
+        z.end = m::remove;
+    }
+
+    /** 가시덤불 덫: 덩굴 여러 개가 솟아 꿈틀거리고, 피해를 줄 때 튀어 오른다. */
+    static void thorns(ServerPlayer p, Vec3 c, double radius, int life) {
+        final int n = 12;
+        final float s = 2.2f;
+        final ServerLevel lv = p.serverLevel();
+        final Models.M[] vs = new Models.M[n];
+        final Vec3[] at = new Vec3[n];
+        for (int i = 0; i < n; i++) {
+            boolean outer = i < 8;
+            double a = (outer ? i : i - 8 + 0.5) * Math.PI * 2 / (outer ? 8 : 4);
+            double rr = outer ? radius * 0.85 : radius * 0.4;
+            at[i] = c.add(Math.cos(a) * rr, 0, Math.sin(a) * rr);
+            vs[i] = Models.spawn(lv, Models.THORN, at[i], 0.05f, false);
+            vs[i].yaw = (float) (Math.random() * 6.0);
+        }
+        Zone z = Zone.add(p, c, 0, life, zn -> {
+            if (zn.age % 2 != 0) return;
+            boolean pulse = zn.age % 20 >= 9 && zn.age % 20 <= 13;
+            for (int i = 0; i < n; i++) {
+                float k = grow(Math.max(0, zn.age - i), life, 8);
+                float sy = s * k * (pulse ? 1.35f : 1.0f);
+                vs[i].scale(s, sy, s);
+                vs[i].at(at[i].add(0, 8.0 / 16.0 * sy, 0));
+                vs[i].roll = (float) Math.sin(zn.age * 0.12 + i) * 0.12f;
+                vs[i].interp = 2;
+                vs[i].push();
+            }
+        });
+        z.end = () -> Models.removeAll(vs);
+    }
+
+    /** 열매 덤불이 자라난다. */
+    static void bush(ServerPlayer p, Vec3 at, int count) {
+        final float s = count > 1 ? 2.0f : 1.6f;
+        final Models.M[] bs = new Models.M[count];
+        final Vec3[] pos = new Vec3[count];
+        for (int i = 0; i < count; i++) {
+            double a = i * Math.PI * 2 / count;
+            double rr = count > 1 ? 1.8 : 0.0;
+            pos[i] = at.add(Math.cos(a) * rr, 0, Math.sin(a) * rr);
+            bs[i] = Models.spawn(p.serverLevel(), Models.BUSH, pos[i], 0.05f, false);
+            bs[i].yaw = (float) (Math.random() * 6.0);
+        }
+        Zone z = Zone.add(p, at, 0, 60, zn -> {
+            if (zn.age > 10 && zn.age < 50) return;
+            float k = grow(zn.age, 60, 9);
+            for (int i = 0; i < count; i++) {
+                bs[i].scale(s * k);
+                bs[i].at(pos[i].add(0, 8.0 / 16.0 * s * k, 0));
+                bs[i].push();
+            }
+        });
+        z.end = () -> Models.removeAll(bs);
+    }
 }

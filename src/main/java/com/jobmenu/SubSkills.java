@@ -178,6 +178,7 @@ final class SubSkills {
     // =====================================================================
     private static void giveShield(ServerPlayer a) {
         a.setAbsorptionAmount(Math.max(a.getAbsorptionAmount(), 8f));
+        Anim.shieldBubble(a);
         U.part(a.serverLevel(), ParticleTypes.HAPPY_VILLAGER, a.getX(), a.getY() + 1.2, a.getZ(), 12, 0.5, 0.6, 0.5, 0.05);
         U.part(a.serverLevel(), ParticleTypes.ENCHANT, a.getX(), a.getY() + 1.0, a.getZ(), 14, 0.5, 0.7, 0.5, 0.4);
     }
@@ -210,7 +211,7 @@ final class SubSkills {
     // =====================================================================
     //  앞으로 짧게 이동하며 지나간 적을 치는 공용 동작 (탱커 돌진, 검사 회피 베기)
     // =====================================================================
-    private static void lunge(ServerPlayer p, double dist, int ticks, final float dmg, final double knock, int immortal) {
+    private static void lunge(ServerPlayer p, double dist, int ticks, final float dmg, final double knock, int immortal, final boolean tower) {
         final Vec3 dir = Vec3.directionFromRotation(0f, p.getYRot());
         final Vec3 step = dir.scale(dist / ticks);
         final Set<Integer> hit = new HashSet<>();
@@ -219,7 +220,8 @@ final class SubSkills {
             st.immortal = Math.max(st.immortal, immortal);
         }
         U.snd(p.serverLevel(), p.getX(), p.getY(), p.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.4f, 0.7f);
-        Zone.add(p, p.position(), 0, ticks, z -> {
+        final Models.M sh = tower ? Anim.tower(p) : null;
+        Zone lz = Zone.add(p, p.position(), 0, ticks, z -> {
             ServerPlayer o = z.owner();
             if (o == null) return;
             AABB moved = o.getBoundingBox().move(step);
@@ -228,6 +230,11 @@ final class SubSkills {
                 return;
             }
             Vec3 np = o.position().add(step);
+            if (sh != null) {
+                sh.at(np.add(dir.scale(1.2)).add(0, 1.0, 0)).faceFlat(dir);
+                sh.interp = 1;
+                sh.push();
+            }
             o.connection.teleport(np.x, np.y, np.z, o.getYRot(), o.getXRot());
             for (LivingEntity e : z.level.getEntitiesOfClass(LivingEntity.class, o.getBoundingBox().inflate(1.4), U::isEnemy)) {
                 if (hit.add(e.getId())) {
@@ -240,15 +247,16 @@ final class SubSkills {
             }
             U.part(z.level, ParticleTypes.CLOUD, np.x, np.y + 0.3, np.z, 5, 0.3, 0.2, 0.3, 0.02);
         });
+        if (sh != null) lz.end = sh::remove;
     }
 
     private static boolean shieldCharge(ServerPlayer p) {
-        lunge(p, 8.0, 8, 10f * U.mult(p), 1.2, 0);
+        lunge(p, 8.0, 8, 10f * U.mult(p), 1.2, 0, true);
         return true;
     }
 
     private static boolean dodgeSlash(ServerPlayer p) {
-        lunge(p, 5.0, 4, 20f * U.mult(p), 0.5, 8);
+        lunge(p, 5.0, 4, 20f * U.mult(p), 0.5, 8, false);
         return true;
     }
 
@@ -259,15 +267,17 @@ final class SubSkills {
         final ServerLevel lv = p.serverLevel();
         final Vec3 c = p.position();
         final float dmg = 20f * U.mult(p);
-        U.snd(lv, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE, 1.4f, 0.7f);
-        U.part(lv, ParticleTypes.EXPLOSION, c.x, c.y + 0.3, c.z, 4, 1.0, 0.1, 1.0, 0);
-        for (double r = 2; r <= 6; r += 2) U.ring(lv, ParticleTypes.CLOUD, c, r, (int) (r * 8), c.y + 0.2);
-        for (LivingEntity e : U.enemies(lv, c, 6)) {
-            U.dmg(p, e, dmg);
-            e.setDeltaMovement(0, 1.0, 0);
-            e.hurtMarked = true;
-            U.part(lv, ParticleTypes.CRIT, e.getX(), e.getY() + 0.5, e.getZ(), 10, 0.3, 0.4, 0.3, 0.2);
-        }
+        Anim.hammerSlam(p, c, () -> {
+            U.snd(lv, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE, 1.4f, 0.7f);
+            U.part(lv, ParticleTypes.EXPLOSION, c.x, c.y + 0.3, c.z, 4, 1.0, 0.1, 1.0, 0);
+            for (double r = 2; r <= 6; r += 2) U.ring(lv, ParticleTypes.CLOUD, c, r, (int) (r * 8), c.y + 0.2);
+            for (LivingEntity e : U.enemies(lv, c, 6)) {
+                U.dmg(p, e, dmg);
+                e.setDeltaMovement(0, 1.0, 0);
+                e.hurtMarked = true;
+                U.part(lv, ParticleTypes.CRIT, e.getX(), e.getY() + 0.5, e.getZ(), 10, 0.3, 0.4, 0.3, 0.2);
+            }
+        });
         return true;
     }
 
@@ -285,6 +295,7 @@ final class SubSkills {
             Vec3 q = at.add((RNG.nextDouble() - 0.5) * 4, 0, (RNG.nextDouble() - 0.5) * 4);
             Abilities.drop(lv, q, berry);
         }
+        Anim.bush(p, at, awakened ? 3 : 1);
         U.ring(lv, ParticleTypes.HAPPY_VILLAGER, at, 2.5, 24, at.y + 0.3);
         U.part(lv, ParticleTypes.COMPOSTER, at.x, at.y + 0.5, at.z, 20, 1.2, 0.4, 1.2, 0.02);
         U.snd(lv, at.x, at.y, at.z, SoundEvents.BONE_MEAL_USE, 1.4f, 0.9f);

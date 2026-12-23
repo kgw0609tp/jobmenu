@@ -290,6 +290,7 @@ public final class Abilities {
         U.part(lv, ParticleTypes.HEART, best.getX(), best.getY() + 1.2, best.getZ(), 10, 0.5, 0.5, 0.5, 0.05);
         U.part(lv, ParticleTypes.HAPPY_VILLAGER, best.getX(), best.getY() + 1.0, best.getZ(), 16, 0.5, 0.6, 0.5, 0.05);
         U.snd(lv, best.getX(), best.getY(), best.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 1.3f);
+        Anim.rise(p, lv, best.position().add(0, 2.3, 0), Models.MEDCROSS, 0.9f, 1.2, 24, true);
         if (best != p) best.sendSystemMessage(Component.literal("[의사] " + p.getGameProfile().getName() + " 님이 응급 처치를 해주었습니다."));
     }
 
@@ -405,6 +406,7 @@ public final class Abilities {
             }
             case 3: { // 아드레날린 투여
                 ultAct(st, 300);
+                Anim.syringe(p, c);
                 Zone.add(p, c, 32, 300, z -> {
                     ServerPlayer o = z.owner();
                     if (o == null) return;
@@ -414,6 +416,7 @@ public final class Abilities {
                             U.eff(a, MobEffects.MOVEMENT_SPEED, 60, 1);
                             a.heal(2f);
                             U.part(o.serverLevel(), ParticleTypes.HEART, a.getX(), a.getY() + 1.4, a.getZ(), 3, 0.4, 0.3, 0.4, 0.02);
+                            Anim.rise(o, o.serverLevel(), a.position().add(0, 2.3, 0), Models.MEDCROSS, 0.6f, 0.9, 20, true);
                         }
                     }
                 });
@@ -429,6 +432,8 @@ public final class Abilities {
                 }
                 PState.of(p.getUUID()).immortal = 160;
                 U.snd(lv, c.x, c.y, c.z, SoundEvents.TOTEM_USE, 1.5f, 1f);
+                Anim.staff(p);
+                Anim.ringBurst(p, lv, c, 32, Models.RING_G, 24);
                 break;
             }
             case 4: { // 도발의 함성
@@ -436,6 +441,7 @@ public final class Abilities {
                 U.eff(p, MobEffects.DAMAGE_RESISTANCE, 200, 0);
                 p.setAbsorptionAmount(Math.max(p.getAbsorptionAmount(), 8f));
                 U.snd(lv, c.x, c.y, c.z, SoundEvents.RAVAGER_ROAR, 1.5f, 0.7f);
+                Anim.banner(p, 200);
                 Zone.add(p, c, 12, 200, z -> {
                     ServerPlayer o = z.owner();
                     if (o == null) return;
@@ -452,6 +458,7 @@ public final class Abilities {
             case 14: { // 천공의 결계
                 ultAct(st, 200);
                 U.snd(lv, c.x, c.y, c.z, SoundEvents.BEACON_ACTIVATE, 2f, 0.6f);
+                Anim.pillars(p, c, 10, 200);
                 Zone.add(p, c, 10, 200, z -> {
                     ServerPlayer o = z.owner();
                     if (o == null) return;
@@ -479,6 +486,7 @@ public final class Abilities {
                 final Vec3 target = U.aimPoint(p, 8);
                 final float dmg = 6f * mult;
                 U.snd(lv, target.x, target.y, target.z, SoundEvents.BONE_MEAL_USE, 1.5f, 0.8f);
+                Anim.thorns(p, target, 5, 400);
                 Zone.add(p, target, 5, 400, z -> {
                     if (z.age % 5 == 0) {
                         U.ring(z.level, ParticleTypes.COMPOSTER, z.pos, 5, 30, z.pos.y + 0.1);
@@ -502,7 +510,10 @@ public final class Abilities {
                 ultAct(st, 40);
                 final float dmg = 20f * mult;
                 U.snd(lv, c.x, c.y, c.z, SoundEvents.ROOTED_DIRT_BREAK, 2f, 0.6f);
+                Anim.ringBurst(p, lv, c, 12, Models.RING_N, 16);
+                int spikes = 0;
                 for (LivingEntity e : U.enemies(lv, c, 12)) {
+                    if (spikes++ < 10) Anim.spike(p, e.position());
                     U.dmg(p, e, dmg);
                     e.setDeltaMovement(0, 1.1, 0);
                     e.hurtMarked = true;

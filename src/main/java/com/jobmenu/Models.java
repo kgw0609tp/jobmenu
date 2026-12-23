@@ -30,7 +30,9 @@ final class Models {
 
     static final int DRONE = 1001, ROTOR = 1002, BOMB = 1003, TURRET_BASE = 1004, TURRET_HEAD = 1005,
             MINE = 1006, MINE_ARMED = 1007, SATELLITE = 1008, ROD = 1009, DRONE_A = 1011, ROTOR_A = 1012,
-            GRENADE = 1021, SHELL = 1022, JET = 1023, SPEAR = 1024, BULLET = 1025, SUN = 1026, BEAM = 1027;
+            GRENADE = 1021, SHELL = 1022, JET = 1023, SPEAR = 1024, BULLET = 1025, SUN = 1026, BEAM = 1027,
+            MEDCROSS = 1031, STAFF = 1032, SHIELD_MED = 1033, SYRINGE = 1034, RING_C = 1035, TOWER_SHIELD = 1036,
+            HAMMER = 1037, BANNER = 1038, PILLAR = 1039, BUSH = 1040, THORN = 1041, SPIKE = 1042, RING_G = 1043, RING_N = 1044;
 
     private static final String TAG = "jm_fx";
     private static final int MAX = 160;
