@@ -195,6 +195,66 @@
     "custom_model_data": 1044
    },
    "model": "jobmenu:item/fx/ring_n"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1045
+   },
+   "model": "jobmenu:item/fx/ring_p"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1046
+   },
+   "model": "jobmenu:item/fx/ring_l"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1051
+   },
+   "model": "jobmenu:item/fx/smoke_bomb"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1052
+   },
+   "model": "jobmenu:item/fx/scythe"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1054
+   },
+   "model": "jobmenu:item/fx/slash_p"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1055
+   },
+   "model": "jobmenu:item/fx/slash_i"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1062
+   },
+   "model": "jobmenu:item/fx/sword_stand"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1063
+   },
+   "model": "jobmenu:item/fx/dynamite"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1071
+   },
+   "model": "jobmenu:item/fx/volcano"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1072
+   },
+   "model": "jobmenu:item/fx/lava_ball"
   }
  ]
 }
