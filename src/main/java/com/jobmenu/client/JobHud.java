@@ -9,6 +9,8 @@ import com.jobmenu.MarkersPacket;
 import com.jobmenu.ScreenFxState;
 import com.mojang.blaze3d.systems.RenderSystem;
 
+import org.joml.Quaternionf;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -27,11 +29,35 @@ public final class JobHud {
         return new ResourceLocation(JobMenuMod.MODID, "textures/gui/" + name + ".png");
     }
 
-    private static final ResourceLocation SLOT = tex("slot_frame");
-    private static final ResourceLocation SLOT_AWK = tex("slot_frame_awk");
-    private static final ResourceLocation GLYPH_C = tex("glyph_c");
-    private static final ResourceLocation GLYPH_V = tex("glyph_v");
-    private static final ResourceLocation GLYPH_X = tex("glyph_x");
+    private static final ResourceLocation[] FRAME = new ResourceLocation[8];
+    private static final ResourceLocation[] FRAME_AWK = new ResourceLocation[8];
+    /** [직업][0 C, 1 V, 2 X, 3 각성 C, 4 각성 V, 5 각성 X] */
+    private static final ResourceLocation[][] GLY = new ResourceLocation[8][6];
+    private static final String[] GN = {"c", "v", "x", "ca", "va", "xa"};
+
+    /** 직업별 배치. {엠블렘x,y, 제목x,y, C x,y, V x,y, X x,y, 궁극기바 x,y,w,h, 각성바 x,y,w,h, 지속바 x,y,w,h} (h가 w보다 크면 세로 바) */
+    private static final int[][] LAY = {
+        /* 군인   가로 */ {0, 0, 34, 3,   0, 42,  44, 42,  88, 42,    0, 82, 124, 9,    0, 94, 124, 9,    0, 106, 124, 7},
+        /* 저격수 피라미드 */ {0, 0, 34, 3,   0, 62,  88, 62,  44, 42,    0, 102, 124, 9,   0, 114, 124, 9,   0, 126, 124, 7},
+        /* 의사   십자 */ {48, 84, 0, 3,   0, 66,  88, 66,  44, 42,    0, 116, 124, 9,   0, 128, 124, 9,   0, 140, 124, 7},
+        /* 탱커   세로 */ {0, 0, 34, 3,   0, 42,  0, 82,  0, 122,    44, 42, 10, 116,  58, 42, 10, 116,  72, 42, 8, 116},
+        /* 농부   물결 */ {0, 0, 34, 3,   0, 42,  44, 54,  88, 42,    0, 94, 124, 9,    0, 106, 124, 9,   0, 118, 124, 7},
+        /* 암살자 사선 아래 */ {0, 0, 34, 3,   0, 42,  40, 64,  80, 86,    0, 128, 124, 9,   0, 140, 124, 9,   0, 152, 124, 7},
+        /* 검사   사선 위 */ {0, 0, 34, 3,   0, 86,  40, 64,  80, 42,    0, 128, 124, 9,   0, 140, 124, 9,   0, 152, 124, 7},
+        /* 광부   격자 */ {0, 0, 34, 3,   0, 42,  44, 42,  0, 82,     44, 88, 80, 9,    44, 100, 80, 9,   44, 112, 80, 7},
+    };
+    /** 직업별 테두리 색 (각성하면 금색). */
+    private static final int[] EDGE = {0xFF969CA6, 0xFF3AC4CC, 0xFFEEF6F2, 0xFF5A80D0, 0xFF9A703A, 0xFF8A44C0, 0xFFE69CE0, 0xFFB08456};
+    /** 궁극기 바 칸 모양: true = 칸마다 떨어진 조각, false = 가는 눈금 */
+    private static final boolean[] CELLS = {true, false, false, true, false, false, false, true};
+
+    static {
+        for (int i = 0; i < 8; i++) {
+            FRAME[i] = tex("f" + i);
+            FRAME_AWK[i] = tex("f" + i + "a");
+            for (int k = 0; k < 6; k++) GLY[i][k] = tex("g" + i + "_" + GN[k]);
+        }
+    }
     private static final ResourceLocation VIGNETTE = tex("vignette");
     private static final ResourceLocation RING = tex("burst_ring");
     private static final ResourceLocation BANNER = tex("banner");
@@ -121,63 +147,60 @@ public final class JobHud {
             g.drawCenteredString(font, "무적 " + (ClientState.immortal / 20 + 1) + "초", w / 2, 36, 0xFFFFFFAA);
         }
 
-        // ---- 왼쪽 위 HUD: 엠블렘, 스킬 아이콘 3개, 궁극기 바, 각성 바 ----
+        // ---- 왼쪽 위 HUD: 직업마다 배치와 모양이 다르다 ----
         final int px = 6;
         final int py = 6;
-        final int W = 124;
+        final int[] L = LAY[idx];
+        final int edge = awakened ? 0xFFFFD45A : EDGE[idx];
         double pulse = 0.5 + 0.5 * Math.sin(System.currentTimeMillis() / 180.0);
 
         // 엠블렘 + 직업 이름
-        outline(g, px - 1, py - 1, 30, 30, awakened ? 0xFFFFD45A : 0xFF96763C);
-        g.blit(awakened ? ICON_AWK[idx] : ICON[idx], px, py, 28, 28, 0, 0, 32, 32, 32, 32);
+        outline(g, px + L[0] - 1, py + L[1] - 1, 30, 30, edge);
+        g.blit(awakened ? ICON_AWK[idx] : ICON[idx], px + L[0], py + L[1], 28, 28, 0, 0, 32, 32, 32, 32);
         String title = awakened ? Jobs.AWAKEN[idx] : Jobs.NAME[idx];
-        g.drawString(font, title, px + 34, py + 3, 0xFF000000 | color, true);
-        small(g, font, awakened ? "각성 직업" : "일반 직업", px + 34, py + 16, awakened ? 0xFFFFD45A : 0xFFB8A070);
+        g.drawString(font, title, px + L[2], py + L[3], 0xFF000000 | color, true);
+        small(g, font, awakened ? "각성 직업" : "일반 직업", px + L[2], py + L[3] + 13, awakened ? 0xFFFFD45A : 0xFFB8A070);
 
-        // 능력을 쓴 순간에만 뜨는 능력 이름 (아이콘 바로 위)
+        // 능력을 쓴 순간에만 뜨는 능력 이름
         if (ClientState.popTime > 0) {
             float pf = Math.min(1f, ClientState.popTime / 15f);
             int pa = Math.max(5, (int) (pf * 255));
             String pn = ClientState.popSlot == 0 ? Jobs.skillName(jid) : (ClientState.popSlot == 1 ? Jobs.vSkillName(jid) : Jobs.ultName(jid));
-            small(g, font, pn, px, py + 33, (pa << 24) | (color & 0xFFFFFF));
+            small(g, font, pn, px, py + 31, (pa << 24) | (color & 0xFFFFFF));
         }
 
         // 스킬 아이콘 3개
-        final int sy = py + 42;
+        final int o = awakened ? 3 : 0;
         boolean cReady = ClientState.cd <= 0;
         float cCover = cReady ? 0f : Math.min(1f, ClientState.cd / (float) ClientState.skillCdMax(jid));
-        slot(g, font, px, sy, GLYPH_C, "C", color, awakened, cReady, cCover, 0f, cReady ? null : clock(ClientState.cd), pulse);
+        slot(g, font, px + L[4], py + L[5], idx, GLY[idx][o], "C", color, awakened, cReady, cCover, 0f, cReady ? null : clock(ClientState.cd), pulse);
 
         boolean vReady = ClientState.cdv <= 0;
         float vCover = vReady ? 0f : Math.min(1f, ClientState.cdv / (float) ClientState.V_CD_MAX);
-        slot(g, font, px + 44, sy, GLYPH_V, "V", color, awakened, vReady, vCover, 0f, vReady ? null : clock(ClientState.cdv), pulse);
+        slot(g, font, px + L[6], py + L[7], idx, GLY[idx][o + 1], "V", color, awakened, vReady, vCover, 0f, vReady ? null : clock(ClientState.cdv), pulse);
 
         boolean uReady = ClientState.skillCount >= 20;
         float uFrac = Math.min(1f, ClientState.skillCount / 20f);
-        slot(g, font, px + 88, sy, GLYPH_X, "X", color, awakened, uReady, 0f, uReady ? 0f : uFrac, uReady ? null : ClientState.skillCount + "/20", pulse);
+        slot(g, font, px + L[8], py + L[9], idx, GLY[idx][o + 2], "X", color, awakened, uReady, 0f, uReady ? 0f : uFrac, uReady ? null : ClientState.skillCount + "/20", pulse);
 
         // 궁극기 바 (20칸)
-        int by2 = sy + 40;
-        bar(g, px, by2, W, 9, uFrac, uReady ? 0xFFD45A : 0x5AB4FF, true, uReady ? (float) (0.25 + 0.4 * pulse) : 0f);
-        small(g, font, uReady ? "궁극기 준비 완료!  (X)" : "궁극기 " + ClientState.skillCount + "/20  (V로 충전)", px + 4, by2 + 1, uReady ? 0xFFFFE680 : 0xFFE0F0FF);
+        bar(g, font, px + L[10], py + L[11], L[12], L[13], uFrac, uReady ? 0xFFD45A : color, edge, CELLS[idx], uReady ? (float) (0.25 + 0.4 * pulse) : 0f,
+                uReady ? "궁극기 준비!" : "궁극기 " + ClientState.skillCount + "/20", uReady ? 0xFFFFE680 : 0xFFE8F0FF);
 
         // 각성 바
-        int by3 = by2 + 12;
         if (awakened) {
-            bar(g, px, by3, W, 9, 1f, 0xFFD45A, false, (float) (0.15 + 0.25 * pulse));
-            small(g, font, "각성 완료", px + 4, by3 + 1, 0xFFFFF0B0);
+            bar(g, font, px + L[14], py + L[15], L[16], L[17], 1f, 0xFFD45A, edge, false, (float) (0.15 + 0.25 * pulse), "각성 완료", 0xFFFFF0B0);
         } else {
             float frac = ClientState.awakenMax > 0 ? Math.min(1f, ClientState.awakenCur / (float) ClientState.awakenMax) : 0f;
-            bar(g, px, by3, W, 9, frac, 0x66DD66, false, 0f);
-            small(g, font, "각성 " + ClientState.awakenCur + "/" + ClientState.awakenMax, px + 4, by3 + 1, 0xFFE8FFE8);
+            bar(g, font, px + L[14], py + L[15], L[16], L[17], frac, 0x66DD66, edge, false, 0f,
+                    "각성 " + ClientState.awakenCur + "/" + ClientState.awakenMax, 0xFFE8FFE8);
         }
 
         // 능력 지속 시간 (쓰는 동안에만)
         if (ClientState.activeLeft > 0 && ClientState.activeTotal > 0) {
             float frac = Math.min(1f, ClientState.activeLeft / (float) ClientState.activeTotal);
-            int by4 = by3 + 12;
-            bar(g, px, by4, W, 7, frac, color, false, 0f);
-            small(g, font, String.format("지속 %.1f초", ClientState.activeLeft / 20f), px + 4, by4, 0xFFFFFFFF);
+            bar(g, font, px + L[18], py + L[19], L[20], L[21], frac, color, edge, false, 0f,
+                    String.format("지속 %.1f초", ClientState.activeLeft / 20f), 0xFFFFFFFF);
         }
         untint();
     };
@@ -196,9 +219,10 @@ public final class JobHud {
     }
 
     /** 스킬 아이콘 한 칸. cover = 쿨타임이 남은 비율(위에서 어둡게 덮음), rise = 아래에서 차오르는 비율(궁극기). */
-    private static void slot(GuiGraphics g, Font font, int x, int y, ResourceLocation glyph, String key, int rgb,
+    private static void slot(GuiGraphics g, Font font, int x, int y, int idx, ResourceLocation glyph, String key, int rgb,
                              boolean awk, boolean ready, float cover, float rise, String text, double pulse) {
-        g.blit(awk ? SLOT_AWK : SLOT, x, y, 0, 0, 36, 36, 36, 36);
+        ResourceLocation fr = awk ? FRAME_AWK[idx] : FRAME[idx];
+        g.blit(fr, x, y, 0, 0, 36, 36, 36, 36);
         if (ready) tint(rgb, 1f);
         else tint(0x999999, 0.5f);
         g.blit(glyph, x + 6, y + 6, 0, 0, 24, 24, 24, 24);
@@ -212,66 +236,60 @@ public final class JobHud {
         }
         if (ready) {
             tint(0xFFF2A0, (float) (0.2 + 0.4 * pulse));
-            g.blit(awk ? SLOT_AWK : SLOT, x, y, 0, 0, 36, 36, 36, 36);
+            g.blit(fr, x, y, 0, 0, 36, 36, 36, 36);
             untint();
         }
         if (text != null) g.drawCenteredString(font, text, x + 18, y + 14, 0xFFFFFFFF);
         small(g, font, key, x + 5, y + 26, 0xFFE8C870);
     }
 
-    /** 가로 바: 테두리 + 뒷판 + 채움 (+ 20칸 눈금, 준비 완료 빛). */
-    private static void bar(GuiGraphics g, int x, int y, int w, int h, float frac, int rgb, boolean seg, float glow) {
-        g.fill(x, y, x + w, y + h, 0xFF8A6A30);
+    /** 바 (가로 또는 세로). 세로는 아래에서 위로 차오르고 글자는 옆으로 눕는다. cells = 칸마다 떨어진 조각, 아니면 가는 눈금. */
+    private static void bar(GuiGraphics g, Font font, int x, int y, int w, int h, float frac, int rgb, int edge, boolean cells,
+                            float glow, String label, int labelColor) {
+        final boolean vert = h > w;
+        frac = Math.max(0f, Math.min(1f, frac));
+        g.fill(x, y, x + w, y + h, edge);
         g.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xFF1A140C);
-        int fw = (int) ((w - 2) * Math.max(0f, Math.min(1f, frac)));
-        if (fw > 0) {
-            g.fill(x + 1, y + 1, x + 1 + fw, y + h - 1, 0xFF000000 | rgb);
-            g.fill(x + 1, y + 1, x + 1 + fw, y + 2, 0x66FFFFFF);
+        int iw = w - 2;
+        int ih = h - 2;
+        if (vert) {
+            int fh = (int) (ih * frac);
+            if (fh > 0) {
+                g.fill(x + 1, y + 1 + ih - fh, x + 1 + iw, y + 1 + ih, 0xFF000000 | rgb);
+                g.fill(x + 1, y + 1 + ih - fh, x + 2, y + 1 + ih, 0x66FFFFFF);
+            }
+        } else {
+            int fw = (int) (iw * frac);
+            if (fw > 0) {
+                g.fill(x + 1, y + 1, x + 1 + fw, y + 1 + ih, 0xFF000000 | rgb);
+                g.fill(x + 1, y + 1, x + 1 + fw, y + 2, 0x66FFFFFF);
+            }
         }
-        if (seg) {
+        if (label != null && label.startsWith("궁극기")) { // 20칸 구분선
             for (int i = 1; i < 20; i++) {
-                int sx = x + 1 + (int) ((w - 2) * i / 20f);
-                g.fill(sx, y + 1, sx + 1, y + h - 1, 0x55000000);
+                if (!cells && i % 5 != 0) continue;
+                int col = cells ? 0xAA000000 : 0x66000000;
+                if (vert) {
+                    int sy = y + 1 + (int) (ih * i / 20f);
+                    g.fill(x + 1, sy, x + w - 1, sy + 1, col);
+                } else {
+                    int sx = x + 1 + (int) (iw * i / 20f);
+                    g.fill(sx, y + 1, sx + 1, y + h - 1, col);
+                }
             }
         }
         if (glow > 0f) outline(g, x, y, w, h, (Math.min(255, (int) (glow * 255)) << 24) | 0xFFF2A0);
-    }
-
-    /** 의사에게만 오는 사망자 위치 안내. */
-    private static void drawMarks(GuiGraphics g, Font font, Minecraft mc, int w) {
-        List<MarkersPacket.Mark> marks = ClientState.marks;
-        if (marks == null || marks.isEmpty()) return;
-        LocalPlayer pl = mc.player;
-        String dim = mc.level == null ? "" : mc.level.dimension().location().toString();
-        int y = 30;
-        g.drawString(font, "사망한 아군", w - 8 - font.width("사망한 아군"), y, 0xFFFF5555, true);
-        y += 11;
-        for (MarkersPacket.Mark m : marks) {
-            String line;
-            if (!m.dim.equals(dim)) {
-                line = m.name + " (다른 차원) " + m.left / 20 + "초";
+        if (label != null) {
+            if (vert) {
+                g.pose().pushPose();
+                g.pose().translate((float) (x + 1), (float) (y + h - 3), 0.0f);
+                g.pose().mulPose(new Quaternionf().rotateZ((float) Math.toRadians(-90.0)));
+                g.pose().scale(0.75f, 0.75f, 1.0f);
+                g.drawString(font, label, 0, 0, labelColor, true);
+                g.pose().popPose();
             } else {
-                double dx = m.x + 0.5 - pl.getX();
-                double dz = m.z + 0.5 - pl.getZ();
-                double dist = Math.sqrt(dx * dx + dz * dz);
-                double ang = Math.toDegrees(Math.atan2(-dx, dz));
-                double diff = Mth.wrapDegrees(ang - pl.getYRot());
-                int k = (int) Math.round(diff / 45.0);
-                k = ((k % 8) + 8) % 8;
-                line = m.name + " " + DIR[k] + " " + (int) dist + "m (" + m.x + ", " + m.y + ", " + m.z + ") " + m.left / 20 + "초";
+                small(g, font, label, x + 4, y + (h >= 9 ? 1 : 0), labelColor);
             }
-            g.drawString(font, line, w - 8 - font.width(line), y, 0xFFFFFFFF, true);
-            y += 10;
-            if (y > 120) break;
         }
-    }
-
-    /** 능력 이름처럼 길 수 있는 글자는 80% 크기로 그려서 패널 안에 들어오게 한다. */
-    private static void small(GuiGraphics g, Font font, String text, int x, int y, int color) {
-        g.pose().pushPose();
-        g.pose().translate((float) x, (float) y, 0.0f);
-        g.pose().scale(0.8f, 0.8f, 1.0f);
-        g.drawString(font, text, 0, 0, color, true);
-        g.pose().popPose();
     }
 }
