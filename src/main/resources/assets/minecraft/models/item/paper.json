@@ -1,0 +1,116 @@
+{
+ "parent": "item/generated",
+ "textures": {
+  "layer0": "item/paper"
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "custom_model_data": 1001
+   },
+   "model": "jobmenu:item/fx/drone"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1002
+   },
+   "model": "jobmenu:item/fx/rotor"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1003
+   },
+   "model": "jobmenu:item/fx/bomb"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1004
+   },
+   "model": "jobmenu:item/fx/turret_base"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1005
+   },
+   "model": "jobmenu:item/fx/turret_head"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1006
+   },
+   "model": "jobmenu:item/fx/mine"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1007
+   },
+   "model": "jobmenu:item/fx/mine_armed"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1008
+   },
+   "model": "jobmenu:item/fx/satellite"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1009
+   },
+   "model": "jobmenu:item/fx/orbital_rod"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1011
+   },
+   "model": "jobmenu:item/fx/drone_a"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1012
+   },
+   "model": "jobmenu:item/fx/rotor_a"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1021
+   },
+   "model": "jobmenu:item/fx/grenade"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1022
+   },
+   "model": "jobmenu:item/fx/shell"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1023
+   },
+   "model": "jobmenu:item/fx/jet"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1024
+   },
+   "model": "jobmenu:item/fx/spear"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1025
+   },
+   "model": "jobmenu:item/fx/bullet"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1026
+   },
+   "model": "jobmenu:item/fx/sun"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1027
+   },
+   "model": "jobmenu:item/fx/beam"
+  }
+ ]
+}
