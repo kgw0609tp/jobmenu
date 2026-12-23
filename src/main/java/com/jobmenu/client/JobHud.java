@@ -292,4 +292,42 @@ public final class JobHud {
             }
         }
     }
+
+    /** 의사에게만 오는 사망자 위치 안내. */
+    private static void drawMarks(GuiGraphics g, Font font, Minecraft mc, int w) {
+        List<MarkersPacket.Mark> marks = ClientState.marks;
+        if (marks == null || marks.isEmpty()) return;
+        LocalPlayer pl = mc.player;
+        String dim = mc.level == null ? "" : mc.level.dimension().location().toString();
+        int y = 30;
+        g.drawString(font, "사망한 아군", w - 8 - font.width("사망한 아군"), y, 0xFFFF5555, true);
+        y += 11;
+        for (MarkersPacket.Mark m : marks) {
+            String line;
+            if (!m.dim.equals(dim)) {
+                line = m.name + " (다른 차원) " + m.left / 20 + "초";
+            } else {
+                double dx = m.x + 0.5 - pl.getX();
+                double dz = m.z + 0.5 - pl.getZ();
+                double dist = Math.sqrt(dx * dx + dz * dz);
+                double ang = Math.toDegrees(Math.atan2(-dx, dz));
+                double diff = Mth.wrapDegrees(ang - pl.getYRot());
+                int k = (int) Math.round(diff / 45.0);
+                k = ((k % 8) + 8) % 8;
+                line = m.name + " " + DIR[k] + " " + (int) dist + "m (" + m.x + ", " + m.y + ", " + m.z + ") " + m.left / 20 + "초";
+            }
+            g.drawString(font, line, w - 8 - font.width(line), y, 0xFFFFFFFF, true);
+            y += 10;
+            if (y > 120) break;
+        }
+    }
+
+    /** 능력 이름처럼 길 수 있는 글자는 80% 크기로 그려서 칸 안에 들어오게 한다. */
+    private static void small(GuiGraphics g, Font font, String text, int x, int y, int color) {
+        g.pose().pushPose();
+        g.pose().translate((float) x, (float) y, 0.0f);
+        g.pose().scale(0.8f, 0.8f, 1.0f);
+        g.drawString(font, text, 0, 0, color, true);
+        g.pose().popPose();
+    }
 }
