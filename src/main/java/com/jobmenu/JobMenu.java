@@ -77,11 +77,14 @@ public final class JobMenu {
         // 직업 8종 (슬롯 10~17)
         for (int i = 0; i < 8; i++) {
             List<Component> lore = new ArrayList<>();
-            lore.add(t("스킬 (C): " + SKILL[i], ChatFormatting.GRAY, false));
-            lore.add(t("궁극기 (X): " + ULT[i], ChatFormatting.GRAY, false));
-            lore.add(t("각성: " + AWAKEN[i] + " (" + COND[i] + ")", ChatFormatting.DARK_GRAY, false));
-            lore.add(t("각성 스킬: " + Jobs.ASKILL[i], ChatFormatting.DARK_GRAY, false));
-            lore.add(t("각성 궁극기: " + Jobs.AULT[i], ChatFormatting.DARK_GRAY, false));
+            lore.add(t("스킬 (C): " + SKILL[i] + (i == 6 ? "  [30초]" : "  [5분]"), ChatFormatting.WHITE, false));
+            lore.add(t("보조 (V): " + Jobs.VSKILL[i] + "  [10분]", ChatFormatting.AQUA, false));
+            lore.add(t("궁극기 (X): " + ULT[i] + "  [V 20번 충전]", ChatFormatting.YELLOW, false));
+            lore.add(t(" ", ChatFormatting.GRAY, false));
+            lore.add(t("각성: " + AWAKEN[i] + " (" + COND[i] + ")", ChatFormatting.GOLD, true));
+            lore.add(t("  C " + Jobs.ASKILL[i] + (i == 6 ? "  [5분]" : ""), ChatFormatting.GOLD, false));
+            lore.add(t("  V " + Jobs.AVSKILL[i], ChatFormatting.GOLD, false));
+            lore.add(t("  X " + Jobs.AULT[i], ChatFormatting.GOLD, false));
             lore.add(t(" ", ChatFormatting.GRAY, false));
             boolean mine = base == i + 1;
             if (mine) lore.add(t("▶ 현재 직업", ChatFormatting.GREEN, true));
