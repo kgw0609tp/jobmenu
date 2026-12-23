@@ -284,6 +284,8 @@ final class SubSkills {
     private static boolean smoke(ServerPlayer p) {
         final ServerLevel lv = p.serverLevel();
         U.effQ(p, MobEffects.INVISIBILITY, 160, 0);
+        // 은신 중 처치가 각성 진행도에 들어가도록 (데이터팩이 stealth_time 으로 판단한다)
+        ScoreUtil.set(p, "stealth_time", Math.max(ScoreUtil.get(p, "stealth_time"), 160));
         U.snd(lv, p.getX(), p.getY(), p.getZ(), SoundEvents.FIRECHARGE_USE, 1.2f, 0.7f);
         Zone.add(p, p.position(), 5, 160, z -> {
             if (z.age % 2 == 0) {
