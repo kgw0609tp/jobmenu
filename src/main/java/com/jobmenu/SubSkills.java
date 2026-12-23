@@ -211,7 +211,7 @@ final class SubSkills {
     // =====================================================================
     //  앞으로 짧게 이동하며 지나간 적을 치는 공용 동작 (탱커 돌진, 검사 회피 베기)
     // =====================================================================
-    private static void lunge(ServerPlayer p, double dist, int ticks, final float dmg, final double knock, int immortal, final boolean tower) {
+    private static void lunge(ServerPlayer p, double dist, int ticks, final float dmg, final double knock, int immortal, final int style) {
         final Vec3 dir = Vec3.directionFromRotation(0f, p.getYRot());
         final Vec3 step = dir.scale(dist / ticks);
         final Set<Integer> hit = new HashSet<>();
@@ -220,7 +220,7 @@ final class SubSkills {
             st.immortal = Math.max(st.immortal, immortal);
         }
         U.snd(p.serverLevel(), p.getX(), p.getY(), p.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.4f, 0.7f);
-        final Models.M sh = tower ? Anim.tower(p) : null;
+        final Models.M sh = style == 1 ? Anim.tower(p) : null;
         Zone lz = Zone.add(p, p.position(), 0, ticks, z -> {
             ServerPlayer o = z.owner();
             if (o == null) return;
@@ -235,6 +235,7 @@ final class SubSkills {
                 sh.interp = 1;
                 sh.push();
             }
+            if (style == 2) Anim.slashAt(o, z.level, np.add(dir.scale(1.0)).add(0, 1.0, 0), 1, 3.6f, dir, 0f);
             o.connection.teleport(np.x, np.y, np.z, o.getYRot(), o.getXRot());
             for (LivingEntity e : z.level.getEntitiesOfClass(LivingEntity.class, o.getBoundingBox().inflate(1.4), U::isEnemy)) {
                 if (hit.add(e.getId())) {
@@ -251,12 +252,12 @@ final class SubSkills {
     }
 
     private static boolean shieldCharge(ServerPlayer p) {
-        lunge(p, 8.0, 8, 10f * U.mult(p), 1.2, 0, true);
+        lunge(p, 8.0, 8, 10f * U.mult(p), 1.2, 0, 1);
         return true;
     }
 
     private static boolean dodgeSlash(ServerPlayer p) {
-        lunge(p, 5.0, 4, 20f * U.mult(p), 0.5, 8, false);
+        lunge(p, 5.0, 4, 20f * U.mult(p), 0.5, 8, 2);
         return true;
     }
 
@@ -317,6 +318,7 @@ final class SubSkills {
         // 은신 중 처치가 각성 진행도에 들어가도록 (데이터팩이 stealth_time 으로 판단한다)
         ScoreUtil.set(p, "stealth_time", Math.max(ScoreUtil.get(p, "stealth_time"), 160));
         U.snd(lv, p.getX(), p.getY(), p.getZ(), SoundEvents.FIRECHARGE_USE, 1.2f, 0.7f);
+        Anim.smokeBomb(p);
         Zone.add(p, p.position(), 5, 160, z -> {
             if (z.age % 2 == 0) {
                 U.part(z.level, ParticleTypes.LARGE_SMOKE, z.pos.x, z.pos.y + 1.0, z.pos.z, 8, 2.4, 0.9, 2.4, 0.01);
@@ -338,6 +340,7 @@ final class SubSkills {
             return false;
         }
         Marks.add(t, p, 0.50f, 200, 0xAA33FF);
+        Anim.scythe(p, t, 200);
         U.snd(p.serverLevel(), p.getX(), p.getY(), p.getZ(), SoundEvents.WITHER_SPAWN, 0.5f, 1.6f);
         return true;
     }
@@ -353,6 +356,7 @@ final class SubSkills {
         for (int i = -1; i <= 1; i++) {
             Vec3 d = look.yRot((float) Math.toRadians(i * 15));
             Vec3 e = s.add(d.scale(16));
+            Anim.wave(p, s.add(d.scale(1.5)), d, 16, 1);
             U.line(lv, ParticleTypes.SWEEP_ATTACK, s.add(d.scale(1.5)), e, 2.0);
             U.line(lv, ParticleTypes.ENCHANTED_HIT, s.add(d.scale(1.5)), e, 0.6);
             for (LivingEntity le : U.enemiesOnLine(lv, s, e, 1.2)) U.dmg(p, le, dmg);

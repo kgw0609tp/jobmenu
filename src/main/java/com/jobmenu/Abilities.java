@@ -567,6 +567,7 @@ public final class Abilities {
                     if (o == null) return;
                     if (z.age % 3 == 0) {
                         Vec3 tp = t.isAlive() ? t.position() : z.pos;
+                        Anim.slashAt(o, z.level, tp.add(0, 1.0, 0), 0, 4.5f, null, 0f);
                         for (LivingEntity e : U.enemies(z.level, tp.add(0, 0.5, 0), 2.5)) {
                             U.dmg(o, e, dmg);
                             U.part(z.level, ParticleTypes.SWEEP_ATTACK, e.getX(), e.getY() + e.getBbHeight() / 2, e.getZ(), 2, 0.3, 0.3, 0.3, 0);
@@ -589,6 +590,8 @@ public final class Abilities {
                     }
                 }
                 U.snd(lv, c.x, c.y, c.z, SoundEvents.ELDER_GUARDIAN_CURSE, 1.5f, 0.8f);
+                Anim.scytheSweep(p);
+                Anim.ringBurst(p, lv, c, 16, Models.RING_P, 20);
                 if (exec > 0) U.bar(p, "★ 사신의 선고! 처형 " + exec + "마리");
                 Zone.add(p, c, 16, 160, z -> {
                     ServerPlayer o = z.owner();
@@ -618,12 +621,14 @@ public final class Abilities {
                 st.dashHit.clear();
                 ultAct(st, 6);
                 U.snd(lv, c.x, c.y, c.z, SoundEvents.PLAYER_ATTACK_SWEEP, 1.5f, 0.6f);
+                Anim.iaido(p, flat.normalize());
                 break;
             }
             case 17: { // 무한의 결투장
                 ultAct(st, 200);
                 final float dmg = 15f * mult;
                 U.snd(lv, c.x, c.y, c.z, SoundEvents.ANVIL_LAND, 2f, 0.5f);
+                Anim.arena(p, c, 8, 200);
                 for (double y = 0; y < 8; y += 0.5) U.part(lv, ParticleTypes.CRIT, c.x, c.y + y, c.z, 3, 0.15, 0, 0.15, 0.02);
                 Zone.add(p, c, 8, 200, z -> {
                     ServerPlayer o = z.owner();
@@ -634,7 +639,9 @@ public final class Abilities {
                     }
                     if (o.position().distanceToSqr(z.pos) <= 64) U.eff(o, MobEffects.DAMAGE_BOOST, 30, 2);
                     if (z.age % 10 == 5) {
+                        int strikes = 0;
                         for (LivingEntity e : U.enemies(z.level, z.pos, 8)) {
+                            if (strikes++ < 6) Anim.slashAt(o, z.level, e.position().add(0, e.getBbHeight() / 2, 0), 1, 3.5f, null, 0f);
                             U.dmg(o, e, dmg);
                             U.part(z.level, ParticleTypes.SWEEP_ATTACK, e.getX() + (RNG.nextDouble() - 0.5), e.getY() + e.getBbHeight() / 2, e.getZ() + (RNG.nextDouble() - 0.5), 2, 0.4, 0.4, 0.4, 0);
                             U.part(z.level, ParticleTypes.ENCHANTED_HIT, e.getX(), e.getY() + e.getBbHeight() / 2, e.getZ(), 8, 0.4, 0.4, 0.4, 0.2);
@@ -648,6 +655,7 @@ public final class Abilities {
                 ultAct(st, 60);
                 final float dmg = 45f * mult;
                 Vec3 look = p.getLookAngle();
+                final Models.M dm = Anim.dynamite(p, p.getEyePosition().add(look.scale(0.5)));
                 Zone bomb = Zone.add(p, p.getEyePosition().add(look.scale(0.5)), 3, 60, z -> {
                     ServerPlayer o = z.owner();
                     if (o == null) return;
@@ -664,11 +672,17 @@ public final class Abilities {
                         U.part(z.level, ParticleTypes.FLAME, z.pos.x, z.pos.y, z.pos.z, 1, 0, 0, 0, 0);
                         if (!U.enemies(z.level, z.pos, 1.2).isEmpty()) boom = true;
                     }
+                    dm.at(z.pos);
+                    if (z.vel.lengthSqr() > 1.0e-4) dm.face(z.vel);
+                    dm.roll = z.age * 0.6f;
+                    dm.push();
                     if (boom) {
+                        dm.remove();
                         dynamite(o, z.level, z.pos, 3, dmg);
                         z.age = z.life;
                     }
                 });
+                bomb.end = dm::remove;
                 bomb.vel = look.scale(1.1).add(0, 0.15, 0);
                 U.snd(lv, c.x, c.y, c.z, SoundEvents.TNT_PRIMED, 1.2f, 1.0f);
                 break;
@@ -678,6 +692,8 @@ public final class Abilities {
                 final float dmg = 25f * mult;
                 U.snd(lv, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE, 2f, 0.5f);
                 U.part(lv, ParticleTypes.EXPLOSION_EMITTER, c.x, c.y + 0.5, c.z, 1, 0, 0, 0, 0);
+                Anim.volcano(p, c, 200);
+                Anim.ringBurst(p, lv, c, 7, Models.RING_L, 18);
                 Zone.add(p, c, 7, 200, z -> {
                     ServerPlayer o = z.owner();
                     if (o == null) return;
