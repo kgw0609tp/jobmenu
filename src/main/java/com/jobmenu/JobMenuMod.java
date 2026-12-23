@@ -73,6 +73,7 @@ public class JobMenuMod {
                             ScoreUtil.get(p, "skill_count"),
                             ScoreUtil.get(p, "prog_cur"),
                             ScoreUtil.get(p, "prog_max"),
+                            ScoreUtil.get(p, "job_cdv"),
                             left, total, st.immortal));
         }
     }

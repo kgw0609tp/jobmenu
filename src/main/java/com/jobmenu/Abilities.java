@@ -27,7 +27,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -42,7 +41,15 @@ import net.minecraftforge.event.level.BlockEvent;
 public final class Abilities {
     private Abilities() {}
 
-    public static final int COOLDOWN = 12000; // 10분
+    public static final int COOLDOWN = 6000; // C 스킬 5분
+    public static final int PARRY_COOLDOWN = 600; // 검사 패링 30초
+    public static final int V_COOLDOWN = 12000; // V 스킬 10분
+    public static final int ULT_NEED = 20; // 궁극기 게이지(V 스킬 사용 횟수)
+
+    /** C 스킬 쿨타임. 검사(7)의 패링만 30초. */
+    public static int skillCd(int id) {
+        return id == 7 ? PARRY_COOLDOWN : COOLDOWN;
+    }
     public static final UUID KB_UUID = UUID.fromString("7c1e4e0a-2f6b-4a55-9d0e-1a2b3c4d5e01");
     public static final UUID AS_UUID = UUID.fromString("7c1e4e0a-2f6b-4a55-9d0e-1a2b3c4d5e02");
     static final Random RNG = new Random();
@@ -67,24 +74,48 @@ public final class Abilities {
             st.jobId = id;
         }
         if (!castSkill(p, st, id)) return;
-        ScoreUtil.set(p, "job_cd", COOLDOWN);
+        ScoreUtil.set(p, "job_cd", skillCd(id));
+        U.bar(p, "◆ " + Jobs.skillName(id) + " 발동!");
+    }
+
+    /** 세 번째 스킬(V). 쓸 때마다 궁극기 게이지가 1 오른다. */
+    public static void useSkillV(ServerPlayer p) {
+        int id = ScoreUtil.get(p, "job_id");
+        if (Jobs.idx(id) < 0) {
+            U.bar(p, "직업이 없습니다. /직업 으로 선택하세요.");
+            return;
+        }
+        if (p.getServer() != null) ScoreUtil.ensure(p.getServer());
+        int cd = ScoreUtil.get(p, "job_cdv");
+        if (cd > 0) {
+            U.bar(p, "[V 스킬] 쿨타임 중입니다. (" + (cd / 20 + 1) + "초)");
+            return;
+        }
+        PState st = PState.of(p.getUUID());
+        if (st.jobId != id) {
+            AbilityTick.reset(p, st);
+            st.jobId = id;
+        }
+        if (!SubSkills.cast(p, st, id)) return;
+        castFx(p, id, false);
+        ScoreUtil.set(p, "job_cdv", V_COOLDOWN);
         int cnt = ScoreUtil.get(p, "skill_count");
-        if (cnt < 20) {
+        if (cnt < ULT_NEED) {
             ScoreUtil.set(p, "skill_count", cnt + 1);
-            if (cnt + 1 == 20) {
+            if (cnt + 1 == ULT_NEED) {
                 p.sendSystemMessage(Component.literal("[궁극기] 에너지가 가득 찼습니다! (X 키로 궁극기 사용 가능)"));
                 Fx.ready(p);
             }
         }
-        U.bar(p, "◆ " + Jobs.skillName(id) + " 발동!");
+        U.bar(p, "◆ " + Jobs.vSkillName(id) + " 발동!");
     }
 
     public static void useUlt(ServerPlayer p) {
         int id = ScoreUtil.get(p, "job_id");
         if (Jobs.idx(id) < 0) return;
         int cnt = ScoreUtil.get(p, "skill_count");
-        if (cnt < 20) {
-            U.bar(p, "[궁극기] 에너지가 부족합니다. (" + cnt + "/20)");
+        if (cnt < ULT_NEED) {
+            U.bar(p, "[궁극기] 에너지가 부족합니다. V 스킬을 더 쓰세요. (" + cnt + "/" + ULT_NEED + ")");
             return;
         }
         PState st = PState.of(p.getUUID());
@@ -243,7 +274,7 @@ public final class Abilities {
                 best = a;
             }
         }
-        best.heal(20f);
+        best.heal(14f);
         cleanse(best);
         U.part(lv, ParticleTypes.HEART, best.getX(), best.getY() + 1.2, best.getZ(), 10, 0.5, 0.5, 0.5, 0.05);
         U.part(lv, ParticleTypes.HAPPY_VILLAGER, best.getX(), best.getY() + 1.0, best.getZ(), 16, 0.5, 0.6, 0.5, 0.05);
@@ -263,7 +294,7 @@ public final class Abilities {
             case 1: { // 지원 폭격
                 final Vec3 target = U.aimPoint(p, 40);
                 ultAct(st, 100);
-                final float dmg = 30f * mult;
+                final float dmg = 22f * mult;
                 U.snd(lv, c.x, c.y, c.z, SoundEvents.FIREWORK_ROCKET_LAUNCH, 2f, 0.6f);
                 Zone.add(p, target, 7, 100, z -> {
                     ServerPlayer o = z.owner();
@@ -305,7 +336,7 @@ public final class Abilities {
                     U.bar(p, "조준선 위에 대상이 없습니다.");
                     return false;
                 }
-                U.trueDmg(p, t, 150f * mult);
+                U.trueDmg(p, t, 100f * mult);
                 Vec3 a = p.getEyePosition().add(0, -0.2, 0);
                 Vec3 b = t.position().add(0, t.getBbHeight() * 0.9, 0);
                 U.line(lv, ParticleTypes.CRIT, a, b, 0.4);
@@ -348,7 +379,7 @@ public final class Abilities {
                     if (o == null) return;
                     if (z.age % 20 == 0) {
                         for (ServerPlayer a : U.alliesAt(z.server, o.serverLevel(), o.position(), 32)) {
-                            U.eff(a, MobEffects.REGENERATION, 60, 1);
+                            U.eff(a, MobEffects.REGENERATION, 60, 0);
                             U.eff(a, MobEffects.MOVEMENT_SPEED, 60, 1);
                             a.heal(2f);
                             U.part(o.serverLevel(), ParticleTypes.HEART, a.getX(), a.getY() + 1.4, a.getZ(), 3, 0.4, 0.3, 0.4, 0.02);
@@ -371,8 +402,8 @@ public final class Abilities {
             }
             case 4: { // 도발의 함성
                 ultAct(st, 200);
-                U.eff(p, MobEffects.DAMAGE_RESISTANCE, 200, 1);
-                p.setAbsorptionAmount(Math.max(p.getAbsorptionAmount(), 12f));
+                U.eff(p, MobEffects.DAMAGE_RESISTANCE, 200, 0);
+                p.setAbsorptionAmount(Math.max(p.getAbsorptionAmount(), 8f));
                 U.snd(lv, c.x, c.y, c.z, SoundEvents.RAVAGER_ROAR, 1.5f, 0.7f);
                 Zone.add(p, c, 12, 200, z -> {
                     ServerPlayer o = z.owner();
@@ -415,7 +446,7 @@ public final class Abilities {
             case 5: { // 가시덤불 덫
                 ultAct(st, 400);
                 final Vec3 target = U.aimPoint(p, 8);
-                final float dmg = 8f * mult;
+                final float dmg = 6f * mult;
                 U.snd(lv, target.x, target.y, target.z, SoundEvents.BONE_MEAL_USE, 1.5f, 0.8f);
                 Zone.add(p, target, 5, 400, z -> {
                     if (z.age % 5 == 0) {
@@ -488,7 +519,7 @@ public final class Abilities {
                 U.part(lv, ParticleTypes.PORTAL, dest.x, dest.y + 1, dest.z, 40, 0.4, 0.8, 0.4, 0.6);
                 U.snd(lv, dest.x, dest.y, dest.z, SoundEvents.ENDERMAN_TELEPORT, 1.2f, 1.2f);
                 ultAct(st, 16);
-                final float dmg = 22f * mult;
+                final float dmg = 18f * mult;
                 Zone.add(p, dest, 3, 16, z -> {
                     ServerPlayer o = z.owner();
                     if (o == null) return;
@@ -573,7 +604,7 @@ public final class Abilities {
             }
             case 8: { // 다이너마이트
                 ultAct(st, 60);
-                final float dmg = 60f * mult;
+                final float dmg = 45f * mult;
                 Vec3 look = p.getLookAngle();
                 Zone bomb = Zone.add(p, p.getEyePosition().add(look.scale(0.5)), 3, 60, z -> {
                     ServerPlayer o = z.owner();
@@ -605,18 +636,6 @@ public final class Abilities {
                 final float dmg = 25f * mult;
                 U.snd(lv, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE, 2f, 0.5f);
                 U.part(lv, ParticleTypes.EXPLOSION_EMITTER, c.x, c.y + 0.5, c.z, 1, 0, 0, 0, 0);
-                drop(lv, c, new ItemStack(Items.DIAMOND, 3));
-                drop(lv, c, new ItemStack(Items.EMERALD, 2));
-                drop(lv, c, new ItemStack(Items.NETHERITE_SCRAP, 2));
-                drop(lv, c, new ItemStack(Items.GOLD_INGOT, 8));
-                drop(lv, c, new ItemStack(Items.IRON_INGOT, 12));
-                ItemStack chest = new ItemStack(Items.DIAMOND_CHESTPLATE);
-                chest.enchant(Enchantments.ALL_DAMAGE_PROTECTION, 3);
-                chest.enchant(Enchantments.UNBREAKING, 2);
-                drop(lv, c, chest);
-                ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
-                sword.enchant(Enchantments.SHARPNESS, 3);
-                drop(lv, c, sword);
                 Zone.add(p, c, 7, 200, z -> {
                     ServerPlayer o = z.owner();
                     if (o == null) return;

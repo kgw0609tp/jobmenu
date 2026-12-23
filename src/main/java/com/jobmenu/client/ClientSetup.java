@@ -16,11 +16,13 @@ public final class ClientSetup {
     private ClientSetup() {}
 
     public static final KeyMapping SKILL_KEY = new KeyMapping("key.jobmenu.skill", GLFW.GLFW_KEY_C, "key.categories.jobmenu");
+    public static final KeyMapping SUB_KEY = new KeyMapping("key.jobmenu.sub", GLFW.GLFW_KEY_V, "key.categories.jobmenu");
     public static final KeyMapping ULT_KEY = new KeyMapping("key.jobmenu.ult", GLFW.GLFW_KEY_X, "key.categories.jobmenu");
 
     @SubscribeEvent
     public static void registerKeys(RegisterKeyMappingsEvent event) {
         event.register(SKILL_KEY);
+        event.register(SUB_KEY);
         event.register(ULT_KEY);
     }
 

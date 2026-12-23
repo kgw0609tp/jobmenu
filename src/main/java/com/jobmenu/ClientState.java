@@ -7,9 +7,14 @@ import java.util.List;
 public final class ClientState {
     private ClientState() {}
 
-    public static final int SKILL_CD_MAX = 12000;
+    public static final int V_CD_MAX = 12000;
 
-    public static int jobId, cd, skillCount, awakenCur, awakenMax;
+    /** C 스킬 쿨타임 최대치. 검사(패링)는 30초, 나머지는 5분. */
+    public static int skillCdMax(int jobId) {
+        return jobId == 7 ? 600 : 6000;
+    }
+
+    public static int jobId, cd, cdv, skillCount, awakenCur, awakenMax;
     public static int activeLeft, activeTotal, immortal;
     public static int flashSkill, flashUlt; // 남은 연출 시간(틱)
     public static int flashJob;
@@ -34,6 +39,7 @@ public final class ClientState {
         }
         jobId = job;
         cd = m.cd;
+        cdv = m.cdv;
         skillCount = m.skillCount;
         awakenCur = m.awakenCur;
         awakenMax = m.awakenMax;
@@ -45,6 +51,7 @@ public final class ClientState {
     public static void reset() {
         jobId = 0;
         cd = 0;
+        cdv = 0;
         skillCount = 0;
         awakenCur = 0;
         awakenMax = 0;

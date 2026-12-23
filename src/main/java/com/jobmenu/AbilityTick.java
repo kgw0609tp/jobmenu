@@ -32,8 +32,12 @@ public final class AbilityTick {
     private static final String AMMO = "GunCurrentAmmoCount";
 
     public static void tick(MinecraftServer sv) {
+        ScoreUtil.ensure(sv);
+        if (sv.getTickCount() % 100 == 0) Marks.prune(sv.getTickCount());
         for (ServerPlayer p : sv.getPlayerList().getPlayers()) {
             PState st = PState.of(p.getUUID());
+            int cdv = ScoreUtil.get(p, "job_cdv");
+            if (cdv > 0) ScoreUtil.set(p, "job_cdv", cdv - 1);
             int id = ScoreUtil.get(p, "job_id");
             if (id != st.jobId) {
                 boolean justAwakened = st.jobId >= 1 && st.jobId <= 8 && id == st.jobId + 10;
@@ -242,7 +246,7 @@ public final class AbilityTick {
         }
         Vec3 np = p.position().add(step);
         p.connection.teleport(np.x, np.y, np.z, p.getYRot(), p.getXRot());
-        final float dmg = 70f * U.mult(p);
+        final float dmg = 50f * U.mult(p);
         AABB hit = p.getBoundingBox().inflate(1.4);
         for (LivingEntity e : lv.getEntitiesOfClass(LivingEntity.class, hit, U::isEnemy)) {
             if (st.dashHit.add(e.getId())) {

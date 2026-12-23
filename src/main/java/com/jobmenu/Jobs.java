@@ -10,6 +10,8 @@ public final class Jobs {
     public static final String[] ULT = {"지원 폭격", "헤드샷", "아드레날린 투여", "도발의 함성", "가시덤불 덫", "급소 찌르기", "발도술", "다이너마이트"};
     public static final String[] ASKILL = {"전쟁의 광기", "태양의 눈", "생명의 손길", "티탄의 갑주", "풍요의 대지", "죽음의 그림자", "전신의 검기", "신화의 대장간"};
     public static final String[] AULT = {"아레스의 강림", "심판의 광선", "기적의 소생", "천공의 결계", "대지의 분노", "사신의 선고", "무한의 결투장", "화산 폭발"};
+    public static final String[] VSKILL = {"수류탄", "표적 지정", "보호막 주사", "방패 돌진", "열매 심기", "연막탄", "회피 베기", "광물비"};
+    public static final String[] AVSKILL = {"집속탄", "다중 표적", "전체 보호막", "대지 강타", "풍요의 열매", "표식", "검기 3연", "보석비"};
     public static final int[] COLOR = {0xFF5555, 0x55FFFF, 0x55FF55, 0x5555FF, 0xFFFF55, 0xAA00AA, 0xFF55FF, 0xFFAA00};
 
     public static boolean awakened(int id) {
@@ -25,6 +27,11 @@ public final class Jobs {
     public static String skillName(int id) {
         int i = idx(id);
         return i < 0 ? "?" : (awakened(id) ? ASKILL[i] : SKILL[i]);
+    }
+
+    public static String vSkillName(int id) {
+        int i = idx(id);
+        return i < 0 ? "?" : (awakened(id) ? AVSKILL[i] : VSKILL[i]);
     }
 
     public static String ultName(int id) {

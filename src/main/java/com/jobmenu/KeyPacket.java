@@ -6,7 +6,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
 
-/** 클라이언트 -> 서버: 0 = 스킬(C), 1 = 궁극기(X). */
+/** 클라이언트 -> 서버: 0 = 스킬(C), 1 = 궁극기(X), 2 = 세 번째 스킬(V). */
 public final class KeyPacket {
     public final int type;
 
@@ -26,6 +26,7 @@ public final class KeyPacket {
         ServerPlayer sender = ctx.get().getSender();
         if (sender != null && sender.isAlive() && !sender.isSpectator()) {
             if (m.type == 0) Abilities.useSkill(sender);
+            else if (m.type == 2) Abilities.useSkillV(sender);
             else Abilities.useUlt(sender);
         }
         ctx.get().setPacketHandled(true);

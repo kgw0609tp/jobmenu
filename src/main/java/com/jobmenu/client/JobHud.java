@@ -133,7 +133,7 @@ public final class JobHud {
         // 제목과 키 안내
         String title = awakened ? Jobs.AWAKEN[idx] + " (각성)" : Jobs.NAME[idx];
         g.drawString(font, title, px + 56, py + 5, 0xFF000000 | color, true);
-        String keys = "C 스킬 · X 궁극기";
+        String keys = "C 스킬 · V 보조 · X 궁극기";
         g.drawString(font, keys, px + 292 - 8 - font.width(keys), py + 5, 0xFFB8A070, true);
 
         final int bx = px + 68;
@@ -141,13 +141,23 @@ public final class JobHud {
 
         // 스킬 쿨타임
         boolean skillReady = ClientState.cd <= 0;
-        float cdFrac = 1f - Math.min(1f, Math.max(0f, ClientState.cd / (float) ClientState.SKILL_CD_MAX));
+        float cdFrac = 1f - Math.min(1f, Math.max(0f, ClientState.cd / (float) ClientState.skillCdMax(jid)));
         double pulse = 0.5 + 0.5 * Math.sin(System.currentTimeMillis() / 180.0);
         g.blit(LBL_SKILL, px + 56, row + 1, 0, 0, 10, 10, 10, 10);
         gauge(g, bx, row, cdFrac, skillReady ? 0x55FF77 : 0xFF6655, skillReady ? (float) (0.25 + 0.4 * pulse) : 0f, false);
         String skillText = skillReady ? "사용 가능" : (ClientState.cd / 20) + "초";
         g.drawString(font, skillText, bx + 112, row + 2, skillReady ? 0xFF77FF99 : 0xFFFFAAAA, true);
         small(g, font, Jobs.skillName(jid), bx + 158, row + 3, 0xFFC8C8C8);
+
+        // V 스킬 (패널 바로 위 한 줄)
+        int vrow = py - 14;
+        boolean vReady = ClientState.cdv <= 0;
+        float vFrac = 1f - Math.min(1f, Math.max(0f, ClientState.cdv / (float) ClientState.V_CD_MAX));
+        g.drawString(font, "V", px + 58, vrow + 2, 0xFFFFE066, true);
+        gauge(g, bx, vrow, vFrac, vReady ? 0x66DDFF : 0xFF6655, vReady ? (float) (0.2 + 0.35 * pulse) : 0f, false);
+        String vText = vReady ? "사용 가능" : (ClientState.cdv / 20) + "초";
+        g.drawString(font, vText, bx + 112, vrow + 2, vReady ? 0xFF88DDFF : 0xFFFFAAAA, true);
+        small(g, font, Jobs.vSkillName(jid), bx + 158, vrow + 3, 0xFFC8C8C8);
 
         // 궁극기 (20칸)
         row += 14;

@@ -31,12 +31,13 @@ public final class U {
     /** 능력이 직접 주는 피해 중에는 true. 능력 피해가 다시 능력을 일으키는 것을 막는다. */
     public static boolean internal = false;
 
-    /** 서버 날짜에 따른 피해 배율 (1일차 1.0 ~ 100일차 3.0). */
+    /** 서버 날짜에 따른 피해 배율. 각성 직업은 1.0 ~ 3.0배, 일반 직업은 1.0 ~ 2.0배 (100일 주기). */
     public static float mult(ServerPlayer p) {
         long day = p.serverLevel().getDayTime() / 24000L;
         long cyc = day % 100L;
         if (cyc == 0 && day >= 1) cyc = 100;
-        return 1f + Math.min(100L, cyc) / 50f;
+        float f = Math.min(100L, cyc) / (ScoreUtil.get(p, "job_id") >= 11 ? 50f : 100f);
+        return 1f + f;
     }
 
     public static boolean isEnemy(LivingEntity e) {

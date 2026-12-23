@@ -28,6 +28,9 @@ public final class ClientEvents {
         while (ClientSetup.SKILL_KEY.consumeClick()) {
             if (remote && mc.screen == null) Net.CHANNEL.sendToServer(new KeyPacket(0));
         }
+        while (ClientSetup.SUB_KEY.consumeClick()) {
+            if (remote && mc.screen == null) Net.CHANNEL.sendToServer(new KeyPacket(2));
+        }
         while (ClientSetup.ULT_KEY.consumeClick()) {
             if (remote && mc.screen == null) Net.CHANNEL.sendToServer(new KeyPacket(1));
         }

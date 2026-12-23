@@ -99,7 +99,7 @@ public final class AbilityEvents {
         U.part(lv, ParticleTypes.ENCHANTED_HIT, p.getX(), p.getY() + 1.2, p.getZ(), 12, 0.4, 0.4, 0.4, 0.3);
         if (melee) {
             LivingEntity att = (LivingEntity) owner;
-            U.dmg(p, att, 12f * U.mult(p));
+            U.dmg(p, att, 9f * U.mult(p));
             att.knockback(0.9, p.getX() - att.getX(), p.getZ() - att.getZ());
             U.bar(p, "패링 성공!");
         } else {
@@ -149,6 +149,10 @@ public final class AbilityEvents {
         }
 
         Entity ae = src.getEntity();
+        if (ae instanceof ServerPlayer mp && victim != mp) {
+            float mb = Marks.bonus(victim, mp);
+            if (mb > 0f) e.setAmount(e.getAmount() * (1f + mb));
+        }
         if (ae instanceof ServerPlayer ap && !U.internal && victim != ap) {
             PState as = PState.of(ap.getUUID());
             if (as.skillLeft <= 0) return;
@@ -158,7 +162,7 @@ public final class AbilityEvents {
                     break;
                 case 6:
                     if (isBehind(ap, victim)) {
-                        e.setAmount(e.getAmount() * 2.5f);
+                        e.setAmount(e.getAmount() * 2f);
                         ServerLevel lv = ap.serverLevel();
                         U.part(lv, ParticleTypes.CRIT, victim.getX(), victim.getY() + 1, victim.getZ(), 20, 0.4, 0.5, 0.4, 0.4);
                         U.snd(lv, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, 1f, 0.8f);
@@ -276,6 +280,7 @@ public final class AbilityEvents {
     @SubscribeEvent
     public static void onStopping(ServerStoppingEvent e) {
         Zone.clear();
+        Marks.clear();
         PState.clearAll();
         Deaths.RECS.clear();
     }
