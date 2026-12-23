@@ -29,10 +29,10 @@ public final class JobHud {
         return new ResourceLocation(JobMenuMod.MODID, "textures/gui/" + name + ".png");
     }
 
-    private static final ResourceLocation[] FRAME = new ResourceLocation[8];
-    private static final ResourceLocation[] FRAME_AWK = new ResourceLocation[8];
+    private static final ResourceLocation[] FRAME = new ResourceLocation[9];
+    private static final ResourceLocation[] FRAME_AWK = new ResourceLocation[9];
     /** [직업][0 C, 1 V, 2 X, 3 각성 C, 4 각성 V, 5 각성 X] */
-    private static final ResourceLocation[][] GLY = new ResourceLocation[8][6];
+    private static final ResourceLocation[][] GLY = new ResourceLocation[9][6];
     private static final String[] GN = {"c", "v", "x", "ca", "va", "xa"};
 
     /** 직업별 배치. {엠블렘x,y, 제목x,y, C x,y, V x,y, X x,y, 궁극기바 x,y,w,h, 각성바 x,y,w,h, 지속바 x,y,w,h} (h가 w보다 크면 세로 바) */
@@ -45,14 +45,15 @@ public final class JobHud {
         /* 암살자 사선 아래 */ {0, 0, 34, 3,   0, 42,  40, 64,  80, 86,    0, 128, 124, 9,   0, 140, 124, 9,   0, 152, 124, 7},
         /* 검사   사선 위 */ {0, 0, 34, 3,   0, 86,  40, 64,  80, 42,    0, 128, 124, 9,   0, 140, 124, 9,   0, 152, 124, 7},
         /* 광부   격자 */ {0, 0, 34, 3,   0, 42,  44, 42,  0, 82,     44, 88, 80, 9,    44, 100, 80, 9,   44, 112, 80, 7},
+        /* 공병   아치 (V가 가운데 위) */ {0, 0, 34, 3,   0, 62,  44, 44,  88, 62,    0, 102, 124, 9,   0, 114, 124, 9,   0, 126, 124, 7},
     };
     /** 직업별 테두리 색 (각성하면 금색). */
-    private static final int[] EDGE = {0xFF969CA6, 0xFF3AC4CC, 0xFFEEF6F2, 0xFF5A80D0, 0xFF9A703A, 0xFF8A44C0, 0xFFE69CE0, 0xFFB08456};
+    private static final int[] EDGE = {0xFF969CA6, 0xFF3AC4CC, 0xFFEEF6F2, 0xFF5A80D0, 0xFF9A703A, 0xFF8A44C0, 0xFFE69CE0, 0xFFB08456, 0xFFB0B8C8};
     /** 궁극기 바 칸 모양: true = 칸마다 떨어진 조각, false = 가는 눈금 */
-    private static final boolean[] CELLS = {true, false, false, true, false, false, false, true};
+    private static final boolean[] CELLS = {true, false, false, true, false, false, false, true, true};
 
     static {
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < 9; i++) {
             FRAME[i] = tex("f" + i);
             FRAME_AWK[i] = tex("f" + i + "a");
             for (int k = 0; k < 6; k++) GLY[i][k] = tex("g" + i + "_" + GN[k]);
@@ -62,11 +63,11 @@ public final class JobHud {
     private static final ResourceLocation RING = tex("burst_ring");
     private static final ResourceLocation BANNER = tex("banner");
 
-    private static final ResourceLocation[] ICON = new ResourceLocation[8];
-    private static final ResourceLocation[] ICON_AWK = new ResourceLocation[8];
+    private static final ResourceLocation[] ICON = new ResourceLocation[9];
+    private static final ResourceLocation[] ICON_AWK = new ResourceLocation[9];
 
     static {
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < 9; i++) {
             ICON[i] = tex("job_" + i);
             ICON_AWK[i] = tex("job_a" + i);
         }

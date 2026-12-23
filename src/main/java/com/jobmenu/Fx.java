@@ -13,10 +13,10 @@ public final class Fx {
     private Fx() {}
 
     private static final Random R = new Random();
-    // 직업 순서: 군인 저격수 의사 탱커 농부 암살자 검사 광부
-    static final String[] PRIMARY = {"red", "cyan", "green", "blue", "gold", "purple", "pink", "orange"};
-    static final String[] SECOND = {"orange", "white", "white", "cyan", "green", "pink", "white", "gold"};
-    static final String[] THEME = {"fire", "arcane", "holy", "guard", "nature", "dark", "slash", "earth"};
+    // 직업 순서: 군인 저격수 의사 탱커 농부 암살자 검사 광부 공병
+    static final String[] PRIMARY = {"red", "cyan", "green", "blue", "gold", "purple", "pink", "orange", "white"};
+    static final String[] SECOND = {"orange", "white", "white", "cyan", "green", "pink", "white", "gold", "orange"};
+    static final String[] THEME = {"fire", "arcane", "holy", "guard", "nature", "dark", "slash", "earth", "fire"};
 
     // ------------------------------------------------------------ 헬퍼
     /** 무작위 퍼짐(가우시안) 파티클 한 묶음. */

@@ -41,7 +41,7 @@ public final class AbilityTick {
             if (cdv > 0) ScoreUtil.set(p, "job_cdv", cdv - 1);
             int id = ScoreUtil.get(p, "job_id");
             if (id != st.jobId) {
-                boolean justAwakened = st.jobId >= 1 && st.jobId <= 8 && id == st.jobId + 10;
+                boolean justAwakened = st.jobId >= 1 && st.jobId <= 9 && id == st.jobId + 10;
                 reset(p, st);
                 st.jobId = id;
                 if (justAwakened) Fx.awaken(p, id);
@@ -63,6 +63,7 @@ public final class AbilityTick {
     /** 직업이 바뀌거나 접속이 끊길 때 능력 상태를 정리한다. */
     public static void reset(ServerPlayer p, PState st) {
         Abilities.setKb(p, false);
+        Engineer.release(p.getUUID());
         AttributeInstance as = p.getAttribute(Attributes.ATTACK_SPEED);
         if (as != null) as.removeModifier(Abilities.AS_UUID);
         st.skillLeft = 0;

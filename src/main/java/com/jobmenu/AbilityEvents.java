@@ -18,6 +18,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -113,6 +114,13 @@ public final class AbilityEvents {
     public static void onHurt(LivingHurtEvent e) {
         LivingEntity victim = e.getEntity();
         DamageSource src = e.getSource();
+
+        // 공병 패시브: 폭발물 전문가 (폭발 피해 일반 50%, 각성 80% 감소)
+        if (victim instanceof ServerPlayer ep && src.is(DamageTypeTags.IS_EXPLOSION)) {
+            int ej = ScoreUtil.get(ep, "job_id");
+            if (ej == 9) e.setAmount(e.getAmount() * 0.5f);
+            else if (ej == 19) e.setAmount(e.getAmount() * 0.2f);
+        }
 
         if (victim instanceof ServerPlayer vp) {
             float amt = e.getAmount();
@@ -280,6 +288,7 @@ public final class AbilityEvents {
     @SubscribeEvent
     public static void onStopping(ServerStoppingEvent e) {
         Zone.clear();
+        Engineer.clear();
         Marks.clear();
         PState.clearAll();
         Deaths.RECS.clear();

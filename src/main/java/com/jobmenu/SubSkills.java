@@ -37,7 +37,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 /**
  * 세 번째 스킬(V). 쿨타임 10분, 쓸 때마다 궁극기 게이지가 1 오른다.
- * 일반 직업과 각성 직업마다 하나씩 (id 1~8 / 11~18).
+ * 일반 직업과 각성 직업마다 하나씩 (id 1~9 / 11~19).
  */
 final class SubSkills {
     private SubSkills() {}
@@ -62,6 +62,8 @@ final class SubSkills {
             case 17: return swordWaves(p);
             case 8: return oreRain(p, false);
             case 18: return oreRain(p, true);
+            case 9: return Engineer.droneStrike(p);
+            case 19: return Engineer.droneSquad(p);
             default: return false;
         }
     }

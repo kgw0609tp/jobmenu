@@ -29,14 +29,14 @@ import net.minecraft.world.scores.Scoreboard;
 public final class JobMenu {
     private JobMenu() {}
 
-    private static final String[] NAME = {"군인", "저격수", "의사", "탱커", "농부", "암살자", "검사", "광부"};
-    private static final String[] AWAKEN = {"아레스", "아폴론", "아스클레피오스", "아틀라스", "데메테르", "타나토스", "티르", "헤파이스토스"};
+    private static final String[] NAME = {"군인", "저격수", "의사", "탱커", "농부", "암살자", "검사", "광부", "공병"};
+    private static final String[] AWAKEN = {"아레스", "아폴론", "아스클레피오스", "아틀라스", "데메테르", "타나토스", "티르", "헤파이스토스", "프로메테우스"};
     private static final String[] SKILL = Jobs.SKILL;
     private static final String[] ULT = Jobs.ULT;
-    private static final String[] COND = {"처치 2000회", "처치 2000회", "황금사과 제작 32개", "받은 피해 20000", "작물 수확 10000회", "은신 기동 사용 중 처치 300회", "처치 2000회", "곡괭이 사용 20000회"};
-    private static final int[] MAX = {2000, 2000, 32, 20000, 10000, 300, 2000, 20000};
-    private static final Item[] ICON = {Items.CROSSBOW, Items.SPYGLASS, Items.GOLDEN_APPLE, Items.SHIELD, Items.IRON_HOE, Items.ENDER_PEARL, Items.DIAMOND_SWORD, Items.IRON_PICKAXE};
-    private static final ChatFormatting[] COLOR = {ChatFormatting.RED, ChatFormatting.AQUA, ChatFormatting.GREEN, ChatFormatting.BLUE, ChatFormatting.YELLOW, ChatFormatting.DARK_PURPLE, ChatFormatting.LIGHT_PURPLE, ChatFormatting.GOLD};
+    private static final String[] COND = {"처치 2000회", "처치 2000회", "황금사과 제작 32개", "받은 피해 20000", "작물 수확 10000회", "은신 기동 사용 중 처치 300회", "처치 2000회", "곡괭이 사용 20000회", "처치 2500회"};
+    private static final int[] MAX = {2000, 2000, 32, 20000, 10000, 300, 2000, 20000, 2500};
+    private static final Item[] ICON = {Items.CROSSBOW, Items.SPYGLASS, Items.GOLDEN_APPLE, Items.SHIELD, Items.IRON_HOE, Items.ENDER_PEARL, Items.DIAMOND_SWORD, Items.IRON_PICKAXE, Items.TNT};
+    private static final ChatFormatting[] COLOR = {ChatFormatting.RED, ChatFormatting.AQUA, ChatFormatting.GREEN, ChatFormatting.BLUE, ChatFormatting.YELLOW, ChatFormatting.DARK_PURPLE, ChatFormatting.LIGHT_PURPLE, ChatFormatting.GOLD, ChatFormatting.WHITE};
 
     public static void open(ServerPlayer player) {
         if (player.getScoreboard().getObjective("job_select") == null) {
@@ -74,8 +74,8 @@ public final class JobMenu {
         String cur = base == 0 ? "없음" : (awakened ? AWAKEN[base - 1] : NAME[base - 1]);
         c.setItem(4, icon(Items.NETHER_STAR, t("현재 직업: " + cur, ChatFormatting.WHITE, true), info, false));
 
-        // 직업 8종 (슬롯 10~17)
-        for (int i = 0; i < 8; i++) {
+        // 직업 9종 (슬롯 9~17)
+        for (int i = 0; i < 9; i++) {
             List<Component> lore = new ArrayList<>();
             lore.add(t("스킬 (C): " + SKILL[i] + (i == 6 ? "  [30초]" : "  [5분]"), ChatFormatting.WHITE, false));
             lore.add(t("보조 (V): " + Jobs.VSKILL[i] + "  [10분]", ChatFormatting.AQUA, false));
@@ -90,7 +90,7 @@ public final class JobMenu {
             if (mine) lore.add(t("▶ 현재 직업", ChatFormatting.GREEN, true));
             else if (claimed) lore.add(t("이미 직업을 선택했습니다.", ChatFormatting.RED, false));
             else lore.add(t("클릭하여 선택", ChatFormatting.YELLOW, true));
-            c.setItem(10 + i, icon(ICON[i], t(NAME[i], COLOR[i], true), lore, mine));
+            c.setItem(9 + i, icon(ICON[i], t(NAME[i], COLOR[i], true), lore, mine));
         }
 
         // 쿨타임 초기화 / 직업 변경 / 닫기
@@ -109,13 +109,13 @@ public final class JobMenu {
 
     // ---------- 클릭 처리 ----------
     private static void handle(ServerPlayer p, int slot) {
-        if (slot >= 10 && slot <= 17) {
+        if (slot >= 9 && slot <= 17) {
             if (score(p, "job_claimed") == 1) {
                 p.sendSystemMessage(Component.literal("[직업] 이미 직업을 선택했습니다. 변경하려면 직업 변경(30레벨)을 사용하세요."));
                 return;
             }
             p.closeContainer();
-            setScore(p, "job_select", slot - 9);
+            setScore(p, "job_select", slot - 8);
         } else if (slot == 20) {
             p.closeContainer();
             setScore(p, "cd_reset", 1);

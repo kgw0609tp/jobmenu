@@ -61,7 +61,7 @@ final class AbilityFx {
         if (x.k == 0) return;
         String s;
         switch (x.idx) {
-            case 0: case 3: case 7: s = x.slot == 2 || x.k == 5 ? "boom" : "whoosh"; break;
+            case 0: case 3: case 7: case 8: s = x.slot == 2 || x.k == 5 ? "boom" : "whoosh"; break;
             case 1: s = "zap"; break;
             case 2: case 4: s = "crystal"; break;
             default: s = "whoosh"; break;
@@ -169,6 +169,7 @@ final class AbilityFx {
             case 5: assassin(x); break;
             case 6: swordsman(x); break;
             case 7: miner(x); break;
+            case 8: engineer(x); break;
             default: break;
         }
     }
@@ -714,6 +715,78 @@ final class AbilityFx {
                     }
                 }
                 if (t % 5 == 0 && t < 30) x.f.ring("orb", "red", x.pc, 7, 28, x.pc.y + 0.2, 0, 0.03);
+                break;
+            }
+            default:
+                break;
+        }
+    }
+
+    // ---------------------------------------------------------------- 공병 / 프로메테우스
+    private static void engineer(Ctx x) {
+        final int t = x.t;
+        switch (x.k) {
+            case 1: { // 드론 폭격: 표적 조준 고리
+                Vec3 tg = U.aimPoint(x.o, 40);
+                if (t == 0) {
+                    x.f.pulse("white", x.mid, 1.8);
+                    x.f.line("spark", "cyan", x.eye.add(x.look.scale(1.0)).add(0, -0.2, 0), tg, 2.0);
+                    x.f.flare("cyan", tg.add(0, 0.3, 0), 1.2);
+                }
+                if (t < 20 && t % 4 == 0) x.f.ring("orb", "red", tg, 4.0 * (1 - t / 24.0), 20, tg.y + 0.2, 0, 0.01);
+                if (t == 20) x.f.pulse("orange", tg.add(0, 0.3, 0), 4.5);
+                break;
+            }
+            case 2: { // 자동 포탑: 설치되는 장소에서 불꽃과 고리
+                Vec3 b = x.pc.add(x.fwd.scale(2.5));
+                if (t == 0) {
+                    x.f.pulse("orange", b.add(0, 0.3, 0), 3.0);
+                    x.f.burst("spark", "white", b.add(0, 0.6, 0), 18, 0.3);
+                    x.f.flare("orange", b.add(0, 1.0, 0), 1.6);
+                    x.f.column("shard", "white", b, 1.5, 8, 0.2);
+                }
+                if (t % 8 == 0 && t < 40) x.f.ring("spark", "cyan", b, 1.2, 14, b.y + 0.1, 0, 0.02);
+                break;
+            }
+            case 3: { // 연쇄 지뢰밭: 앞쪽 넓은 땅에 붉은 점들과 연결선
+                Vec3 c = x.pc.add(x.fwd.scale(7.0));
+                if (t == 0) {
+                    x.f.pulse("gold", c.add(0, 0.3, 0), 7);
+                    x.f.ring("orb", "red", c, 6, 36, c.y + 0.15, 0, 0.01);
+                    x.f.burst("spark", "gold", x.mid, 14, 0.3);
+                }
+                if (t == 4 || t == 10) x.f.ring("spark", "orange", c, 3 + t * 0.4, 20, c.y + 0.15, 0, 0.02);
+                if (t % 6 == 0 && t < 24) x.f.bolt("orange", c.add(Vfx.rnd() * 4, 3, Vfx.rnd() * 4), c.add(Vfx.rnd() * 5, 0, Vfx.rnd() * 5));
+                break;
+            }
+            case 4: { // 드론 편대: 세 개의 빛이 몸 주위에서 날아오른다
+                if (t == 0) {
+                    x.f.pulse("gold", x.mid, 3.5);
+                    x.f.flare("white", x.mid, 2.0);
+                }
+                for (int s = 0; s < 3; s++) {
+                    double a = t * 0.3 + s * Math.PI * 2 / 3;
+                    double h = Math.min(2.6, 0.3 + t * 0.12);
+                    x.f.v("glow", s % 2 == 0 ? "gold" : "cyan", x.pc.x + Math.cos(a) * 2.6, x.pc.y + h, x.pc.z + Math.sin(a) * 2.6, 0.5, 0, 0);
+                }
+                break;
+            }
+            case 5: { // 궤도 폭격: 조준 영역을 좁혀 가는 붉은 고리와 하늘의 빛
+                Vec3 tg = U.aimPoint(x.o, 40);
+                if (t == 0) {
+                    x.f.pulse("red", tg.add(0, 0.3, 0), 18);
+                    x.f.column("star", "white", tg, 24, 16, 0.4);
+                    x.f.flare("white", x.mid, 2.5);
+                }
+                if (t < 40 && t % 4 == 0) {
+                    double rr = 18 * (1.0 - t / 80.0);
+                    x.f.ring("orb", "red", tg, rr, 44, tg.y + 0.2, 0, 0.01);
+                }
+                if (t == 40) {
+                    x.f.pulse("orange", tg.add(0, 0.3, 0), 18);
+                    x.f.burst("spark", "orange", tg.add(0, 1.0, 0), 30, 0.5);
+                    ScreenFx.shakeNear(x.o, tg, 30, 0.7f, 60);
+                }
                 break;
             }
             default:

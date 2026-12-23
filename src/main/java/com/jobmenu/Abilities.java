@@ -194,6 +194,12 @@ public final class Abilities {
                 st.lastAmmo = -1;
                 U.eff(p, MobEffects.MOVEMENT_SPEED, 600, 1);
                 break;
+            case 9: // 공병 - 지뢰 설치
+                Engineer.mines(p, st, false);
+                break;
+            case 19: // 프로메테우스 - 연쇄 지뢰밭
+                Engineer.mines(p, st, true);
+                break;
             case 11: // 아레스 - 전쟁의 광기
                 act(st, 600);
                 st.lastAmmo = -1;
@@ -296,6 +302,12 @@ public final class Abilities {
         final float mult = U.mult(p);
         final Vec3 c = p.position();
         switch (id) {
+            case 9: // 공병 - 자동 포탑
+                Engineer.turret(p, st);
+                break;
+            case 19: // 프로메테우스 - 궤도 폭격
+                Engineer.orbital(p, st);
+                break;
             case 1: { // 지원 폭격
                 final Vec3 target = U.aimPoint(p, 40);
                 ultAct(st, 100);

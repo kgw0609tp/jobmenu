@@ -75,13 +75,22 @@ public final class JobInfo {
             "광석 최대 40개를 14초 동안 떨어뜨린다. 맞은 적은 광석 하나당 피해 12. 나머지는 광물비와 같다.",
             "10초간 반경 7칸에서 화산이 폭발한다. 0.5초마다 피해 25와 불. 보상 아이템은 없다.",
         },
+        { // 9 공병
+            "앞쪽 바닥에 지뢰 3개를 설치한다. 1초 뒤부터 작동하고, 적이 밟으면 폭발한다 (반경 2.5칸 피해 25). 60초 뒤 사라지고, 다시 쓰면 이전 지뢰는 사라진다. 아군에게는 피해가 없다.",
+            "조준한 곳(최대 40칸)으로 드론이 날아가 폭탄 6발을 떨어뜨린다. 폭탄당 반경 3칸 피해 14 (조준점 주변에 흩어진다).",
+            "앞에 자동 포탑을 설치한다. 20초 동안 20칸 안의 가장 가까운 적을 0.5초마다 사격한다 (1발 피해 6). 포탑은 하나만 유지된다.",
+            "주변에 지뢰 12개를 넓게 설치한다 (반경 6칸 범위). 하나가 터지면 가까운 지뢰가 0.25초 뒤 연쇄 폭발한다 (반경 3칸 피해 30). 90초 지속.",
+            "드론 3대가 20초 동안 나를 따라다니며 16칸 안의 적을 0.5초마다 각자 공격한다 (1발 피해 5). 다시 쓰면 이전 드론은 사라진다.",
+            "조준한 곳(최대 40칸) 반경 18칸을 2초간 표시한 뒤 8초 동안 폭격한다. 0.5초마다 5곳이 폭발한다 (반경 3칸 피해 25).",
+            "[패시브 - 폭발물 전문가] 폭발(크리퍼, TNT 등)로 받는 피해가 일반 50%, 각성 80% 줄어든다. 각성하면 설치물이 50% 더 오래 유지된다. 처치 2500회로 각성한다.",
+        },
     };
 
     private static final ChatFormatting[] COLOR = {
         ChatFormatting.RED, ChatFormatting.AQUA, ChatFormatting.GREEN, ChatFormatting.BLUE,
-        ChatFormatting.YELLOW, ChatFormatting.DARK_PURPLE, ChatFormatting.LIGHT_PURPLE, ChatFormatting.GOLD};
-    private static final String[] NAME = {"군인", "저격수", "의사", "탱커", "농부", "암살자", "검사", "광부"};
-    private static final String[] ANAME = {"아레스", "아폴론", "아스클레피오스", "아틀라스", "데메테르", "타나토스", "티르", "헤파이스토스"};
+        ChatFormatting.YELLOW, ChatFormatting.DARK_PURPLE, ChatFormatting.LIGHT_PURPLE, ChatFormatting.GOLD, ChatFormatting.WHITE};
+    private static final String[] NAME = {"군인", "저격수", "의사", "탱커", "농부", "암살자", "검사", "광부", "공병"};
+    private static final String[] ANAME = {"아레스", "아폴론", "아스클레피오스", "아틀라스", "데메테르", "타나토스", "티르", "헤파이스토스", "프로메테우스"};
 
     private static Component t(String s, ChatFormatting c, boolean b) {
         return Component.literal(s).withStyle(Style.EMPTY.withColor(c).withBold(b).withItalic(false));
@@ -102,6 +111,7 @@ public final class JobInfo {
         line(p, "[각성 C]", Jobs.ASKILL[idx], D[idx][3], ChatFormatting.GOLD);
         line(p, "[각성 V]", Jobs.AVSKILL[idx], D[idx][4], ChatFormatting.GOLD);
         line(p, "[각성 X]", Jobs.AULT[idx], D[idx][5], ChatFormatting.GOLD);
+        if (D[idx].length > 6) p.sendSystemMessage(t(D[idx][6], ChatFormatting.AQUA, false));
     }
 
     /** 내 직업의 설명. 직업이 없으면 안내만 한다. */
@@ -118,9 +128,9 @@ public final class JobInfo {
     }
 
     public static int showAll(ServerPlayer p) {
-        for (int i = 0; i < 8; i++) show(p, i);
+        for (int i = 0; i < 9; i++) show(p, i);
         p.sendSystemMessage(t("※ '피해'는 게임 날짜에 따라 커집니다 (일반 1~2배, 각성 1~3배). C 스킬 쿨타임 5분(검사 패링은 30초), V 스킬 10분. 궁극기는 V 스킬을 20번 쓰면 채워집니다.", ChatFormatting.DARK_GRAY, false));
         p.sendSystemMessage(t("※ 화면 흔들림이 어지러우면 /직업연출 약하게 또는 /직업연출 끄기 (켜기로 되돌림). 파티클은 그대로입니다.", ChatFormatting.DARK_GRAY, false));
-        return 8;
+        return 9;
     }
 }
