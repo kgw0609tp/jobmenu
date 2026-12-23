@@ -111,6 +111,90 @@
     "custom_model_data": 1027
    },
    "model": "jobmenu:item/fx/beam"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1031
+   },
+   "model": "jobmenu:item/fx/medcross"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1032
+   },
+   "model": "jobmenu:item/fx/staff"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1033
+   },
+   "model": "jobmenu:item/fx/shield_med"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1034
+   },
+   "model": "jobmenu:item/fx/syringe"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1035
+   },
+   "model": "jobmenu:item/fx/ring_c"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1036
+   },
+   "model": "jobmenu:item/fx/tower_shield"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1037
+   },
+   "model": "jobmenu:item/fx/hammer"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1038
+   },
+   "model": "jobmenu:item/fx/banner"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1039
+   },
+   "model": "jobmenu:item/fx/pillar"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1040
+   },
+   "model": "jobmenu:item/fx/bush"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1041
+   },
+   "model": "jobmenu:item/fx/thorn"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1042
+   },
+   "model": "jobmenu:item/fx/spike"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1043
+   },
+   "model": "jobmenu:item/fx/ring_g"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 1044
+   },
+   "model": "jobmenu:item/fx/ring_n"
   }
  ]
 }
