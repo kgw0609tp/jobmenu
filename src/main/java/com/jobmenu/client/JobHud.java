@@ -40,7 +40,7 @@ public final class JobHud {
         /* 군인   가로 */ {0, 0, 34, 3,   0, 42,  44, 42,  88, 42,    0, 82, 124, 9,    0, 94, 124, 9,    0, 106, 124, 7},
         /* 저격수 피라미드 */ {0, 0, 34, 3,   0, 62,  88, 62,  44, 42,    0, 102, 124, 9,   0, 114, 124, 9,   0, 126, 124, 7},
         /* 의사   십자 */ {48, 84, 0, 3,   0, 66,  88, 66,  44, 42,    0, 116, 124, 9,   0, 128, 124, 9,   0, 140, 124, 7},
-        /* 탱커   세로 */ {0, 0, 34, 3,   0, 42,  0, 82,  0, 122,    44, 42, 10, 116,  58, 42, 10, 116,  72, 42, 8, 116},
+        /* 탱커   세로 */ {0, 0, 34, 3,   0, 42,  0, 82,  0, 122,    44, 42, 14, 116,  62, 42, 14, 116,  80, 42, 11, 116},
         /* 농부   물결 */ {0, 0, 34, 3,   0, 42,  44, 54,  88, 42,    0, 94, 124, 9,    0, 106, 124, 9,   0, 118, 124, 7},
         /* 암살자 사선 아래 */ {0, 0, 34, 3,   0, 42,  40, 64,  80, 86,    0, 128, 124, 9,   0, 140, 124, 9,   0, 152, 124, 7},
         /* 검사   사선 위 */ {0, 0, 34, 3,   0, 86,  40, 64,  80, 42,    0, 128, 124, 9,   0, 140, 124, 9,   0, 152, 124, 7},
@@ -152,13 +152,14 @@ public final class JobHud {
         final int py = 6;
         final int[] L = LAY[idx];
         final int edge = awakened ? 0xFFFFD45A : EDGE[idx];
+        final int lc = light(color); // 어두운 배경에서도 잘 보이게 밝힌 직업 색
         double pulse = 0.5 + 0.5 * Math.sin(System.currentTimeMillis() / 180.0);
 
         // 엠블렘 + 직업 이름
         outline(g, px + L[0] - 1, py + L[1] - 1, 30, 30, edge);
         g.blit(awakened ? ICON_AWK[idx] : ICON[idx], px + L[0], py + L[1], 28, 28, 0, 0, 32, 32, 32, 32);
         String title = awakened ? Jobs.AWAKEN[idx] : Jobs.NAME[idx];
-        g.drawString(font, title, px + L[2], py + L[3], 0xFF000000 | color, true);
+        g.drawString(font, title, px + L[2], py + L[3], 0xFF000000 | lc, true);
         small(g, font, awakened ? "각성 직업" : "일반 직업", px + L[2], py + L[3] + 13, awakened ? 0xFFFFD45A : 0xFFB8A070);
 
         // 능력을 쓴 순간에만 뜨는 능력 이름
@@ -166,7 +167,7 @@ public final class JobHud {
             float pf = Math.min(1f, ClientState.popTime / 15f);
             int pa = Math.max(5, (int) (pf * 255));
             String pn = ClientState.popSlot == 0 ? Jobs.skillName(jid) : (ClientState.popSlot == 1 ? Jobs.vSkillName(jid) : Jobs.ultName(jid));
-            small(g, font, pn, px, py + 31, (pa << 24) | (color & 0xFFFFFF));
+            small(g, font, pn, px, py + 31, (pa << 24) | (lc & 0xFFFFFF));
         }
 
         // 스킬 아이콘 3개
@@ -184,7 +185,7 @@ public final class JobHud {
         slot(g, font, px + L[8], py + L[9], idx, GLY[idx][o + 2], "X", color, awakened, uReady, 0f, uReady ? 0f : uFrac, uReady ? null : ClientState.skillCount + "/20", pulse);
 
         // 궁극기 바 (20칸)
-        bar(g, font, px + L[10], py + L[11], L[12], L[13], uFrac, uReady ? 0xFFD45A : color, edge, CELLS[idx], uReady ? (float) (0.25 + 0.4 * pulse) : 0f,
+        bar(g, font, px + L[10], py + L[11], L[12], L[13], uFrac, uReady ? 0xFFD45A : lc, edge, CELLS[idx], uReady ? (float) (0.25 + 0.4 * pulse) : 0f,
                 uReady ? "궁극기 준비!" : "궁극기 " + ClientState.skillCount + "/20", uReady ? 0xFFFFE680 : 0xFFE8F0FF);
 
         // 각성 바
@@ -199,11 +200,20 @@ public final class JobHud {
         // 능력 지속 시간 (쓰는 동안에만)
         if (ClientState.activeLeft > 0 && ClientState.activeTotal > 0) {
             float frac = Math.min(1f, ClientState.activeLeft / (float) ClientState.activeTotal);
-            bar(g, font, px + L[18], py + L[19], L[20], L[21], frac, color, edge, false, 0f,
+            bar(g, font, px + L[18], py + L[19], L[20], L[21], frac, lc, edge, false, 0f,
                     String.format("지속 %.1f초", ClientState.activeLeft / 20f), 0xFFFFFFFF);
         }
         untint();
     };
+
+    /** 직업 색을 흰색 쪽으로 45% 섞어 어두운 바탕에서도 읽히게 한다. */
+    private static int light(int rgb) {
+        int r = (rgb >> 16) & 255, gg = (rgb >> 8) & 255, b = rgb & 255;
+        r += (255 - r) * 45 / 100;
+        gg += (255 - gg) * 45 / 100;
+        b += (255 - b) * 45 / 100;
+        return (r << 16) | (gg << 8) | b;
+    }
 
     private static String clock(int ticks) {
         int sec = (ticks + 19) / 20;
@@ -228,7 +238,7 @@ public final class JobHud {
         g.blit(glyph, x + 6, y + 6, 0, 0, 24, 24, 24, 24);
         untint();
         if (cover > 0f) {
-            g.fill(x + 3, y + 3, x + 33, y + 3 + (int) (30 * cover), 0xB4000000);
+            g.fill(x + 3, y + 3, x + 33, y + 3 + (int) (30 * cover), 0x90000000);
         }
         if (rise > 0f) {
             int hh = (int) (30 * rise);
@@ -282,7 +292,7 @@ public final class JobHud {
         if (label != null) {
             if (vert) {
                 g.pose().pushPose();
-                g.pose().translate((float) (x + 1), (float) (y + h - 3), 0.0f);
+                g.pose().translate((float) (x + 3), (float) (y + h - 3), 0.0f);
                 g.pose().mulPose(new Quaternionf().rotateZ((float) Math.toRadians(-90.0)));
                 g.pose().scale(0.75f, 0.75f, 1.0f);
                 g.drawString(font, label, 0, 0, labelColor, true);
