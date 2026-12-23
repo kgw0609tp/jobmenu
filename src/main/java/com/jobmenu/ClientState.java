@@ -18,6 +18,8 @@ public final class ClientState {
     public static int activeLeft, activeTotal, immortal;
     public static int flashSkill, flashUlt; // 남은 연출 시간(틱)
     public static int flashJob;
+    /** 방금 쓴 능력 이름을 잠깐 보여 주는 용도. popSlot 0 = C, 1 = V, 2 = X. */
+    public static int popTime, popSlot;
 
     public static List<MarkersPacket.Mark> marks = new ArrayList<>();
     public static int marksTime;
@@ -31,10 +33,18 @@ public final class ClientState {
             if (cd <= 0 && m.cd > 100 && jobId == job) {
                 flashSkill = 14;
                 flashJob = job;
+                popSlot = 0;
+                popTime = 50;
+            }
+            if (cdv <= 0 && m.cdv > 100 && jobId == job) {
+                popSlot = 1;
+                popTime = 50;
             }
             if (skillCount >= 20 && m.skillCount < 20 && jobId == job) {
                 flashUlt = 50;
                 flashJob = job;
+                popSlot = 2;
+                popTime = 50;
             }
         }
         jobId = job;
@@ -60,6 +70,7 @@ public final class ClientState {
         immortal = 0;
         flashSkill = 0;
         flashUlt = 0;
+        popTime = 0;
         marks = new ArrayList<>();
         marksTime = 0;
         orePos = new long[0];

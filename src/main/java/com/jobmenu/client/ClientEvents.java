@@ -36,6 +36,7 @@ public final class ClientEvents {
             if (remote && mc.screen == null) Net.CHANNEL.sendToServer(new KeyPacket(1));
         }
         ScreenFxState.tick();
+        if (ClientState.popTime > 0) ClientState.popTime--;
         if (ClientState.flashSkill > 0) ClientState.flashSkill--;
         if (ClientState.flashUlt > 0) ClientState.flashUlt--;
         if (ClientState.oreTime > 0) ClientState.oreTime--;
