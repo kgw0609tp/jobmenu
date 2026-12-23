@@ -313,6 +313,7 @@ public final class Abilities {
                 ultAct(st, 100);
                 final float dmg = 22f * mult;
                 U.snd(lv, c.x, c.y, c.z, SoundEvents.FIREWORK_ROCKET_LAUNCH, 2f, 0.6f);
+                Anim.jetPass(p, target, 100);
                 Zone.add(p, target, 7, 100, z -> {
                     ServerPlayer o = z.owner();
                     if (o == null) return;
@@ -320,7 +321,7 @@ public final class Abilities {
                     if (z.age % 3 == 0) U.ring(z.level, dust(0xFF5555, 1.4f), z.pos, 7, 40, z.pos.y + 0.2);
                     if (z.age >= 20 && z.age % 8 == 4) {
                         Vec3 s = z.pos.add((RNG.nextDouble() - 0.5) * 12, 0, (RNG.nextDouble() - 0.5) * 12);
-                        shell(o, z.level, s, 3.5, dmg);
+                        Anim.shellFall(o, z.level, s, 3.5, dmg, false);
                     }
                 });
                 break;
@@ -341,7 +342,7 @@ public final class Abilities {
                         for (int i = 0; i < 2; i++) {
                             Vec3 s = z.pos.add((RNG.nextDouble() - 0.5) * 28, 0, (RNG.nextDouble() - 0.5) * 28);
                             U.line(z.level, ParticleTypes.FLAME, s.add(0, 22, 0), s, 0.9);
-                            shell(o, z.level, s, 3.5, dmg);
+                            Anim.shellFall(o, z.level, s, 3.5, dmg, true);
                         }
                     }
                 });
@@ -358,6 +359,7 @@ public final class Abilities {
                 Vec3 b = t.position().add(0, t.getBbHeight() * 0.9, 0);
                 U.line(lv, ParticleTypes.CRIT, a, b, 0.4);
                 U.line(lv, ParticleTypes.END_ROD, a, b, 1.0);
+                Anim.bullet(p, a, b, 1.6f);
                 U.part(lv, ParticleTypes.FLASH, b.x, b.y, b.z, 1, 0, 0, 0, 0);
                 U.part(lv, ParticleTypes.EXPLOSION, b.x, b.y, b.z, 3, 0.3, 0.3, 0.3, 0);
                 U.snd(lv, c.x, c.y, c.z, SoundEvents.WARDEN_SONIC_BOOM, 1.2f, 1.6f);
@@ -368,12 +370,23 @@ public final class Abilities {
                 ultAct(st, 20);
                 U.snd(lv, c.x, c.y, c.z, SoundEvents.BEACON_POWER_SELECT, 2f, 0.7f);
                 final float dmg = 120f * mult;
-                Zone.add(p, c, 0, 20, z -> {
+                final Models.M sun = Models.spawn(lv, Models.SUN, p.getEyePosition(), 1.3f, true);
+                final Models.M beamM = Models.spawn(lv, Models.BEAM, p.getEyePosition(), 0.1f, true);
+                Zone sz = Zone.add(p, c, 0, 20, z -> {
                     ServerPlayer o = z.owner();
                     if (o == null) return;
                     Vec3 s = o.getEyePosition().add(0, -0.25, 0);
                     Vec3 d = o.getLookAngle();
                     Vec3 e = s.add(d.scale(65));
+                    // 등 뒤에 태양 후광이 돌고, 광선 모델이 앞으로 뻗는다
+                    sun.at(s.add(0, 0.9, 0).subtract(d.scale(1.2))).face(d);
+                    sun.roll = z.age * 0.3f;
+                    sun.interp = 1;
+                    sun.push();
+                    float th = z.age >= 19 ? 2.4f : 0.18f;
+                    beamM.at(s.add(d.scale(1.5 + 31.75))).face(d).scale(th, th, 63.5f / 16f);
+                    beamM.interp = 1;
+                    beamM.push();
                     if (z.age < 19) {
                         U.line(z.level, dust(0xFFFF55, 1.0f), s.add(d.scale(1.5)), e, 3.0);
                         U.part(z.level, ParticleTypes.END_ROD, s.x + d.x * 1.5, s.y + d.y * 1.5, s.z + d.z * 1.5, 3, 0.2, 0.2, 0.2, 0.05);
@@ -387,6 +400,7 @@ public final class Abilities {
                         }
                     }
                 });
+                sz.end = () -> Models.removeAll(sun, beamM);
                 break;
             }
             case 3: { // 아드레날린 투여

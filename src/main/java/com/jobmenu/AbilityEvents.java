@@ -287,6 +287,7 @@ public final class AbilityEvents {
 
     @SubscribeEvent
     public static void onStopping(ServerStoppingEvent e) {
+        Models.discardAll();
         Zone.clear();
         Engineer.clear();
         Marks.clear();

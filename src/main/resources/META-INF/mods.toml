@@ -4,7 +4,7 @@ license="MIT"
 
 [[mods]]
 modId="jobmenu"
-version="2.5.0"
+version="2.6.0"
 displayName="Job Menu"
 description='''직업 선택창, 16개 직업 능력, 게이지 바와 연출 (job_system 데이터팩 필요)'''
 displayTest="IGNORE_ALL_VERSION"

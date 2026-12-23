@@ -58,6 +58,7 @@ public class JobMenuMod {
 
         AbilityTick.tick(server);
         Zone.tickAll();
+        Models.sweep(server);
         Deaths.tick(server);
 
         if (server.getTickCount() % 2 != 0) return;

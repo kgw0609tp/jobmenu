@@ -78,6 +78,8 @@ final class SubSkills {
         final int fuse = cluster ? 30 : 40;
         final Vec3 look = p.getLookAngle();
         U.snd(lv, p.getX(), p.getY(), p.getZ(), SoundEvents.TNT_PRIMED, 1.0f, 1.3f);
+        final Models.M gm = Models.spawn(lv, Models.GRENADE, p.getEyePosition().add(look.scale(0.5)), cluster ? 1.5f : 1.8f, false);
+        gm.interp = 1;
         Zone g = Zone.add(p, p.getEyePosition().add(look.scale(0.5)), 0.5, fuse + 2, z -> {
             ServerPlayer o = z.owner();
             if (o == null) return;
@@ -92,9 +94,13 @@ final class SubSkills {
                     z.vel = z.vel.add(0, -0.04, 0);
                 }
                 U.part(z.level, ParticleTypes.SMOKE, z.pos.x, z.pos.y, z.pos.z, 2, 0.05, 0.05, 0.05, 0.01);
+                gm.at(z.pos.add(0, 0.12, 0));
+                gm.pitch = z.age * 0.7f;
+                gm.push();
                 if (z.age % 4 == 0) U.part(z.level, ParticleTypes.FLAME, z.pos.x, z.pos.y, z.pos.z, 1, 0, 0, 0, 0);
             }
             if (z.age == fuse) {
+                gm.remove();
                 if (!cluster) {
                     Abilities.shell(o, z.level, z.pos, radius, dmg);
                 } else {
@@ -103,17 +109,28 @@ final class SubSkills {
                     for (int i = 0; i < 6; i++) {
                         final Vec3 s = z.pos.add((RNG.nextDouble() - 0.5) * 8, 0, (RNG.nextDouble() - 0.5) * 8);
                         final int d = 4 + RNG.nextInt(12);
-                        Zone.add(o, s, 0, d + 1, zz -> {
+                        final Models.M bm = Models.spawn(z.level, Models.GRENADE, s.add(0, 8, 0), 1.2f, false);
+                        bm.interp = 1;
+                        Zone cz = Zone.add(o, s, 0, d + 1, zz -> {
                             ServerPlayer oo = zz.owner();
                             if (oo == null) return;
-                            if (zz.age == d) Abilities.shell(oo, zz.level, zz.pos, radius, dmg);
-                            else if (zz.age % 3 == 0) U.part(zz.level, ParticleTypes.FLAME, zz.pos.x, zz.pos.y + 0.3, zz.pos.z, 2, 0.1, 0.2, 0.1, 0.01);
+                            if (zz.age == d) {
+                                bm.remove();
+                                Abilities.shell(oo, zz.level, zz.pos, radius, dmg);
+                            } else {
+                                bm.at(s.add(0, 8.0 * (1.0 - (double) (zz.age + 1) / d), 0));
+                                bm.pitch = zz.age * 0.8f;
+                                bm.push();
+                                if (zz.age % 3 == 0) U.part(zz.level, ParticleTypes.FLAME, zz.pos.x, zz.pos.y + 0.3, zz.pos.z, 2, 0.1, 0.2, 0.1, 0.01);
+                            }
                         });
+                        cz.end = bm::remove;
                     }
                 }
             }
         });
         g.vel = look.scale(1.1).add(0, 0.2, 0);
+        g.end = gm::remove;
         return true;
     }
 
