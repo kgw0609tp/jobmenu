@@ -118,6 +118,8 @@ final class Models {
             Quaternionf q = new Quaternionf().rotationY(yaw).rotateX(pitch).rotateY(spin).rotateZ(roll);
             Vector3f tr = new Vector3f(0f, 0f, -back);
             q.transform(tr);
+            // 아이템 디스플레이는 모델을 Y축으로 180도 돌려서 그린다. 모델의 앞(+Z)이 바라보는 방향이 되도록 되돌린다.
+            q.rotateY((float) Math.PI);
             CompoundTag tf = new CompoundTag();
             tf.put("left_rotation", floats(q.x, q.y, q.z, q.w));
             tf.put("right_rotation", floats(0f, 0f, 0f, 1f));
